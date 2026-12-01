@@ -2085,7 +2085,7 @@ function SessionsPageInner() {
 
                 {/* Tabs */}
                 <div style={{ display: 'flex', gap: 0 }}>
-                  {['summary', 'transcript', 'notes'].map(tab => (
+                  {['transcript', 'summary', 'notes'].map(tab => (
                     <button key={tab} onClick={() => setActiveTab(tab)}
                       style={{ padding: '9px 18px', border: 'none', background: 'transparent', fontSize: 13, fontWeight: activeTab === tab ? 600 : 400, color: activeTab === tab ? A : MUTED, cursor: 'pointer', borderBottom: activeTab === tab ? `2px solid ${A}` : '2px solid transparent', marginBottom: -1, textTransform: 'capitalize' }}>
                       {tab}
