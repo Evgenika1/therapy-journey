@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 import {
   recognitionCtor, supportsLocal, localStatus, installLocal, forceLocal,
-  defaultLang, pickLang, appendText, readResults, liveValue, errorState,
+  LANGS, defaultLang, pickLang, appendText, readResults, liveValue, errorState,
 } from '../src/lib/voiceInput.js';
 
 const result = (transcript, isFinal) => Object.assign([{ transcript }], { isFinal });
@@ -31,17 +31,26 @@ test('the live value shows typed text, then heard text, interim included', () =>
   assert.equal(liveValue('Monday:', []), 'Monday:');
 });
 
+// Chrome's on-device recognizer hears 'ru-RU' but never returns text or ends;
+// plain 'ru' works. Checked live in Chrome 157, 2026-12-01.
+test('Russian is asked for as plain ru, the code that actually returns text', () => {
+  assert.ok(LANGS.some(l => l.code === 'ru'));
+  assert.ok(!LANGS.some(l => l.code === 'ru-RU'));
+});
+
 test('the browser language picks Russian or English', () => {
-  assert.equal(defaultLang(['ru-RU', 'en']), 'ru-RU');
-  assert.equal(defaultLang(['ru']), 'ru-RU');
+  assert.equal(defaultLang(['ru-RU', 'en']), 'ru');
+  assert.equal(defaultLang(['ru']), 'ru');
   assert.equal(defaultLang(['nl-NL', 'ru']), 'en-US');
   assert.equal(defaultLang([]), 'en-US');
 });
 
 test('a saved language wins only while it is still available', () => {
-  assert.equal(pickLang(['en-US', 'ru-RU'], 'ru-RU', ['en']), 'ru-RU');
-  assert.equal(pickLang(['en-US'], 'ru-RU', ['ru']), 'en-US');
-  assert.equal(pickLang(['ru-RU'], null, ['en']), 'ru-RU');
+  assert.equal(pickLang(['en-US', 'ru'], 'ru', ['en']), 'ru');
+  assert.equal(pickLang(['en-US'], 'ru', ['ru']), 'en-US');
+  assert.equal(pickLang(['ru'], null, ['en']), 'ru');
+  // a choice saved by the first version, under the code that never worked
+  assert.equal(pickLang(['en-US', 'ru'], 'ru-RU', ['en']), 'en-US');
   assert.equal(pickLang([], 'en-US', ['en']), null);
 });
 

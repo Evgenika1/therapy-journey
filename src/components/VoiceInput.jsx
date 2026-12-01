@@ -11,7 +11,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTheme } from '@/lib/ThemeContext';
 import {
-  LANGS, LANG_STORAGE_KEY, SILENCE_MS,
+  LANGS, LANG_STORAGE_KEY, SILENCE_MS, STOP_GRACE_MS,
   recognitionCtor, supportsLocal, localStatus, installLocal, forceLocal,
   pickLang, liveValue, errorState,
 } from '@/lib/voiceInput';
@@ -43,6 +43,7 @@ export function useVoiceInput({ value, onChange }) {
 
   const recRef     = useRef(null);
   const timerRef   = useRef(null);
+  const graceRef   = useRef(null);
   const valueRef   = useRef(value);
   const changeRef  = useRef(onChange);
   valueRef.current  = value;
@@ -64,14 +65,28 @@ export function useVoiceInput({ value, onChange }) {
   }, []);
 
   const clearTimer = () => { if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; } };
+  // Stop politely, and if the recognizer never says it ended, drop it: the
+  // button must always come back.
+  const stop = useCallback(() => {
+    clearTimer();
+    const rec = recRef.current;
+    if (!rec) { setListening(false); return; }
+    try { rec.stop(); } catch { /* already stopped */ }
+    clearTimeout(graceRef.current);
+    graceRef.current = setTimeout(() => {
+      if (recRef.current !== rec) return;
+      try { rec.abort(); } catch { /* ignore */ }
+      recRef.current = null;
+      setListening(false);
+    }, STOP_GRACE_MS);
+  }, []);
+
   const armTimer = () => {
     clearTimer();
-    timerRef.current = setTimeout(() => recRef.current?.stop(), SILENCE_MS);
+    timerRef.current = setTimeout(stop, SILENCE_MS);
   };
 
-  useEffect(() => () => { clearTimer(); recRef.current?.abort(); }, []);
-
-  const stop = useCallback(() => { clearTimer(); recRef.current?.stop(); }, []);
+  useEffect(() => () => { clearTimer(); clearTimeout(graceRef.current); recRef.current?.abort(); }, []);
 
   const start = useCallback(async () => {
     const Ctor = recognitionCtor(window);
@@ -97,7 +112,13 @@ export function useVoiceInput({ value, onChange }) {
     const base = valueRef.current || '';
     rec.onresult = e => { armTimer(); changeRef.current?.(liveValue(base, e.results)); };
     rec.onerror  = e => { const p = errorState(e.error); if (p) setProblem(p); };
-    rec.onend    = () => { clearTimer(); setListening(false); if (recRef.current === rec) recRef.current = null; };
+    rec.onend    = () => {
+      clearTimer();
+      if (recRef.current !== rec) return;   // a newer one is running
+      clearTimeout(graceRef.current);
+      recRef.current = null;
+      setListening(false);
+    };
 
     recRef.current = rec;
     try {

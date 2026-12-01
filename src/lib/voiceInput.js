@@ -9,15 +9,22 @@
 //
 // This file is the part without React, so it can be tested in node.
 
+// Russian is plain 'ru' on purpose: Chrome's on-device recognizer reports
+// 'ru-RU' as available, hears the speech, and then never returns text or
+// ends. 'ru' works. (Chrome 157, checked 2026-12-01.)
 export const LANGS = [
   { code: 'en-US', short: 'EN' },
-  { code: 'ru-RU', short: 'RU' },
+  { code: 'ru',    short: 'RU' },
 ];
 
 export const LANG_STORAGE_KEY = 'kevi.voiceLang';
 
 // How long silence may last before listening stops by itself.
 export const SILENCE_MS = 8000;
+
+// After stop(), how long to wait for the recognizer's own 'end' before giving
+// up on it. A recognizer that hangs must not leave the button stuck.
+export const STOP_GRACE_MS = 1500;
 
 export function recognitionCtor(win) {
   if (!win) return null;
@@ -69,7 +76,7 @@ export function forceLocal(rec) {
 // likely dictates in Russian.
 export function defaultLang(languages = []) {
   const first = String((languages && languages[0]) || '').toLowerCase();
-  return first.startsWith('ru') ? 'ru-RU' : 'en-US';
+  return first.startsWith('ru') ? 'ru' : 'en-US';
 }
 
 // A saved choice wins if it is still on offer, then the browser's language,
