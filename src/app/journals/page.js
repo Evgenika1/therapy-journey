@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import AppLayout from '@/components/AppLayout';
+import { VoiceBox } from '@/components/VoiceInput';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from '@/lib/ThemeContext';
 import { journals as journalsApi, customJournals } from '@/lib/api';
@@ -120,9 +121,11 @@ export default function JournalsPage() {
           {/* Write */}
           <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 16, padding: 24, marginBottom: 28 }}>
             <p style={{ fontSize: 13, fontWeight: 600, color: currentType?.color || A, margin: '0 0 12px' }}>{currentType?.icon} {currentType?.label}</p>
-            <textarea value={content} onChange={e => setContent(e.target.value)}
-              placeholder={`Write your ${currentType?.label?.toLowerCase() || 'journal'} entry…`}
-              style={{ width: '100%', boxSizing: 'border-box', minHeight: 120, padding: '12px 16px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: BODY, fontSize: 15, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.7 }} />
+            <VoiceBox value={content} onChange={setContent}>
+              <textarea value={content} onChange={e => setContent(e.target.value)}
+                placeholder={`Write your ${currentType?.label?.toLowerCase() || 'journal'} entry…`}
+                style={{ width: '100%', boxSizing: 'border-box', minHeight: 120, padding: '12px 16px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: BODY, fontSize: 15, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.7, paddingRight: 46 }} />
+            </VoiceBox>
             {error && <p style={{ fontSize: 13, color: '#DC2626', margin: '10px 0 0', lineHeight: 1.5 }}>⚠ {error}</p>}
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
               <button onClick={save} disabled={!content.trim() || saving}

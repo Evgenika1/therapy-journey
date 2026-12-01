@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import ChatText from '@/components/ChatText';
+import { MicButton } from '@/components/VoiceInput';
 import AppLayout from '@/components/AppLayout';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from '@/lib/ThemeContext';
@@ -255,6 +256,7 @@ export default function AiChatPage() {
                 onKeyDown={e => e.key === 'Enter' && !e.shiftKey && send()}
                 placeholder="Type a message…"
                 style={{ flex: 1, minWidth: 0, padding: '12px 16px', borderRadius: 12, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 15, outline: 'none', boxSizing: 'border-box' }} />
+              <MicButton value={input} onChange={setInput} size={36} style={{ alignSelf: 'center' }} />
               <button onClick={() => send()} disabled={!input.trim() || loading}
                 style={{ padding: '12px 24px', borderRadius: 12, border: 'none', background: input.trim() ? A : BORDER, color: '#fff', fontSize: 14, fontWeight: 500, cursor: input.trim() ? 'pointer' : 'default' }}>
                 Send

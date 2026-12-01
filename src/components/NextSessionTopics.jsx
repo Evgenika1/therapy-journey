@@ -12,6 +12,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from '@/lib/ThemeContext';
+import { MicButton } from '@/components/VoiceInput';
 import { topics as topicsApi } from '@/lib/api';
 import { pendingTopics, groupArchivedByDate } from '@/lib/sessionTopics';
 
@@ -211,6 +212,7 @@ export default function NextSessionTopics({ kind = 'therapy' }) {
           onFocus={e => e.target.style.borderColor = A}
           onBlur={e  => e.target.style.borderColor = BORDER}
         />
+        <MicButton value={text} onChange={setText} size={30} style={{ alignSelf: 'center' }} />
         <button onClick={add} disabled={!text.trim() || adding}
           style={{
             padding: '8px 16px', borderRadius: 9, border: 'none',

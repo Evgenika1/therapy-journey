@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import AppLayout from '@/components/AppLayout';
+import { VoiceBox } from '@/components/VoiceInput';
 import { useAuth } from '@/components/AuthProvider';
 import { emotions as emotionsApi } from '@/lib/api';
 import { useTheme } from '@/lib/ThemeContext';
@@ -403,9 +404,11 @@ export default function EmotionsPage() {
                 <p style={{ fontSize: 12, fontWeight: 600, color: MUTED, margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
                   Note <span style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 400 }}>— optional</span>
                 </p>
-                <textarea value={note} onChange={e => setNote(e.target.value)}
-                  placeholder="What happened? For example: &quot;argued with my mum&quot;, &quot;a good session&quot;"
-                  style={{ width: '100%', boxSizing: 'border-box', minHeight: 68, padding: '10px 13px', borderRadius: 10, border: `1px solid ${BORDER}`, background: SURFACE, color: TEXT, fontSize: 13.5, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.6, marginBottom: 22 }} />
+                <VoiceBox value={note} onChange={setNote}>
+                  <textarea value={note} onChange={e => setNote(e.target.value)}
+                    placeholder="What happened? For example: &quot;argued with my mum&quot;, &quot;a good session&quot;"
+                    style={{ width: '100%', boxSizing: 'border-box', minHeight: 68, padding: '10px 13px', borderRadius: 10, border: `1px solid ${BORDER}`, background: SURFACE, color: TEXT, fontSize: 13.5, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.6, marginBottom: 22, paddingRight: 46 }} />
+                </VoiceBox>
 
             {/* Left unexplained, a disabled primary button reads as a dead one:
                 greyed out, still showing a pointer cursor, doing nothing. */}

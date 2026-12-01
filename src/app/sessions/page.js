@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useRef, Suspense } from 'react';
 import ChatText from '@/components/ChatText';
+import { MicButton, VoiceBox } from '@/components/VoiceInput';
 import { useSearchParams, useRouter } from 'next/navigation';
 import AppLayout from '@/components/AppLayout';
 import { useAuth } from '@/components/AuthProvider';
@@ -1654,9 +1655,11 @@ function SessionsPageInner() {
                   style={{ width: '100%', boxSizing: 'border-box', padding: '10px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 14, outline: 'none', fontFamily: 'inherit', marginBottom: 18 }} />
 
                 <p style={{ fontSize: 11, fontWeight: 600, color: MUTED, margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Transcript</p>
-                <textarea value={pasteText} onChange={e => setPasteText(e.target.value)}
-                  placeholder="Paste your transcript here…"
-                  style={{ width: '100%', boxSizing: 'border-box', minHeight: 300, padding: '14px 16px', borderRadius: 12, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 14, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.8 }} />
+                <VoiceBox value={pasteText} onChange={setPasteText}>
+                  <textarea value={pasteText} onChange={e => setPasteText(e.target.value)}
+                    placeholder="Paste your transcript here…"
+                    style={{ width: '100%', boxSizing: 'border-box', minHeight: 300, padding: '14px 16px', borderRadius: 12, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 14, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.8, paddingRight: 46 }} />
+                </VoiceBox>
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 8 }}>
                   <span style={{ fontSize: 12, color: MUTED }}>
@@ -1999,14 +2002,18 @@ function SessionsPageInner() {
 
                     <p style={{ fontSize: 11, fontWeight: 600, color: MUTED, margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Transcript</p>
                     {speechError && <p style={{ fontSize: 12, color: A, margin: '0 0 6px' }}>{speechError}</p>}
-                    <textarea value={transcript} onChange={e => setTranscript(e.target.value)}
-                      placeholder="No transcript — you can type manually"
-                      style={{ width: '100%', boxSizing: 'border-box', minHeight: 240, padding: '10px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 13, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.7, marginBottom: 12 }} />
+                    <VoiceBox value={transcript} onChange={setTranscript}>
+                      <textarea value={transcript} onChange={e => setTranscript(e.target.value)}
+                        placeholder="No transcript — you can type manually"
+                        style={{ width: '100%', boxSizing: 'border-box', minHeight: 240, padding: '10px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 13, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.7, marginBottom: 12, paddingRight: 46 }} />
+                    </VoiceBox>
 
                     <p style={{ fontSize: 11, fontWeight: 600, color: MUTED, margin: '0 0 6px', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Notes</p>
-                    <textarea value={recNotes} onChange={e => setRecNotes(e.target.value)}
-                      placeholder="Add notes…"
-                      style={{ width: '100%', boxSizing: 'border-box', minHeight: 60, padding: '10px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 13, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.7, marginBottom: 16 }} />
+                    <VoiceBox value={recNotes} onChange={setRecNotes}>
+                      <textarea value={recNotes} onChange={e => setRecNotes(e.target.value)}
+                        placeholder="Add notes…"
+                        style={{ width: '100%', boxSizing: 'border-box', minHeight: 60, padding: '10px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 13, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.7, marginBottom: 16, paddingRight: 46 }} />
+                    </VoiceBox>
 
                     {saveError && <p style={{ fontSize: 12, color: '#DC2626', margin: '0 0 10px' }}>⚠ {saveError}</p>}
                     {/* "Discard" used to only close: the recording came back on a
@@ -2200,9 +2207,11 @@ function SessionsPageInner() {
                             No transcript yet. Paste or type the text — once saved, AI analysis and search become available for this session.
                           </p>
                         )}
-                        <textarea value={transcriptDraft} onChange={e => setTranscriptDraft(e.target.value)}
-                          placeholder="Paste the transcript text…"
-                          style={{ width: '100%', boxSizing: 'border-box', minHeight: 340, padding: '14px 16px', borderRadius: 12, border: `1px solid ${BORDER}`, background: SURFACE, color: TEXT, fontSize: 14, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.8 }} />
+                        <VoiceBox value={transcriptDraft} onChange={setTranscriptDraft}>
+                          <textarea value={transcriptDraft} onChange={e => setTranscriptDraft(e.target.value)}
+                            placeholder="Paste the transcript text…"
+                            style={{ width: '100%', boxSizing: 'border-box', minHeight: 340, padding: '14px 16px', borderRadius: 12, border: `1px solid ${BORDER}`, background: SURFACE, color: TEXT, fontSize: 14, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.8, paddingRight: 46 }} />
+                        </VoiceBox>
                         {transcriptError && <p style={{ fontSize: 12.5, color: '#DC2626', margin: '10px 0 0' }}>⚠ {transcriptError}</p>}
                         <div style={{ marginTop: 12, display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                           {hasTranscript && (
@@ -2274,9 +2283,11 @@ function SessionsPageInner() {
                 {/* Notes tab */}
                 {activeTab === 'notes' && (
                   <div>
-                    <textarea value={sessionNotes} onChange={e => setSessionNotes(e.target.value)}
-                      placeholder="Add notes about this session…"
-                      style={{ width: '100%', boxSizing: 'border-box', minHeight: 280, padding: '14px 16px', borderRadius: 12, border: `1px solid ${BORDER}`, background: SURFACE, color: TEXT, fontSize: 14, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.8 }} />
+                    <VoiceBox value={sessionNotes} onChange={setSessionNotes}>
+                      <textarea value={sessionNotes} onChange={e => setSessionNotes(e.target.value)}
+                        placeholder="Add notes about this session…"
+                        style={{ width: '100%', boxSizing: 'border-box', minHeight: 280, padding: '14px 16px', borderRadius: 12, border: `1px solid ${BORDER}`, background: SURFACE, color: TEXT, fontSize: 14, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.8, paddingRight: 46 }} />
+                    </VoiceBox>
                     <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end' }}>
                       <button onClick={saveNotes} disabled={savingNotes}
                         style={{ padding: '9px 24px', borderRadius: 10, border: 'none', background: A, color: '#fff', fontSize: 13, fontWeight: 500, cursor: 'pointer' }}>
@@ -2422,6 +2433,7 @@ function SessionsPageInner() {
                 onFocus={e => e.target.style.borderColor = A}
                 onBlur={e  => e.target.style.borderColor = BORDER}
               />
+              <MicButton value={chatInput} onChange={setChatInput} size={30} style={{ alignSelf: 'center' }} />
               <button onClick={() => sendChat()} disabled={!chatInput.trim() || chatLoading}
                 style={{ padding: '9px 14px', borderRadius: 10, border: 'none', background: chatInput.trim() ? A : BORDER, color: '#fff', fontSize: 12, fontWeight: 500, cursor: chatInput.trim() ? 'pointer' : 'default', flexShrink: 0 }}>
                 ↑

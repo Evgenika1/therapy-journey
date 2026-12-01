@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import AppLayout from '@/components/AppLayout';
+import { VoiceBox } from '@/components/VoiceInput';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from '@/lib/ThemeContext';
 import { diary as diaryApi } from '@/lib/api';
@@ -85,9 +86,11 @@ export default function DiaryPage() {
                 </button>
               ))}
             </div>
-            <textarea value={content} onChange={e => setContent(e.target.value)}
-              placeholder="What's on your mind today?"
-              style={{ width: '100%', boxSizing: 'border-box', minHeight: 120, padding: '12px 16px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 15, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.7 }} />
+            <VoiceBox value={content} onChange={setContent}>
+              <textarea value={content} onChange={e => setContent(e.target.value)}
+                placeholder="What's on your mind today?"
+                style={{ width: '100%', boxSizing: 'border-box', minHeight: 120, padding: '12px 16px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 15, resize: 'vertical', outline: 'none', fontFamily: 'inherit', lineHeight: 1.7, paddingRight: 46 }} />
+            </VoiceBox>
             {error && <p style={{ fontSize: 13, color: '#DC2626', margin: '10px 0 0', lineHeight: 1.5 }}>⚠ {error}</p>}
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
               <button onClick={save} disabled={!content.trim() || saving}
@@ -122,8 +125,10 @@ export default function DiaryPage() {
                 </div>
                 {editId === entry.id ? (
                   <div>
-                    <textarea value={editContent} onChange={e => setEditContent(e.target.value)}
-                      style={{ width: '100%', boxSizing: 'border-box', minHeight: 100, padding: '10px 14px', borderRadius: 10, border: `1px solid ${A}`, background: BG, color: TEXT, fontSize: 14, resize: 'vertical', outline: 'none', fontFamily: 'inherit' }} />
+                    <VoiceBox value={editContent} onChange={setEditContent}>
+                      <textarea value={editContent} onChange={e => setEditContent(e.target.value)}
+                        style={{ width: '100%', boxSizing: 'border-box', minHeight: 100, padding: '10px 14px', borderRadius: 10, border: `1px solid ${A}`, background: BG, color: TEXT, fontSize: 14, resize: 'vertical', outline: 'none', fontFamily: 'inherit', paddingRight: 46 }} />
+                    </VoiceBox>
                     <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                       <button onClick={() => setEditId(null)}
                         style={{ padding: '8px 16px', borderRadius: 8, border: `1px solid ${BORDER}`, background: 'transparent', color: MUTED, fontSize: 13, cursor: 'pointer' }}>Cancel</button>

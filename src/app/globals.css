@@ -250,6 +250,18 @@ h1 em, h2 em, .serif-em { font-style: italic; font-weight: 400; }
   .ritual-halo { animation: none; }
 }
 
+/* Dictation mic while listening: a soft ring in the accent, noticeable without
+   flashing. --kevi-mic is set inline from the current theme. */
+@keyframes kevi-mic-pulse {
+  0%   { box-shadow: 0 0 0 0   color-mix(in srgb, var(--kevi-mic) 45%, transparent); }
+  70%  { box-shadow: 0 0 0 7px color-mix(in srgb, var(--kevi-mic) 0%,  transparent); }
+  100% { box-shadow: 0 0 0 0   color-mix(in srgb, var(--kevi-mic) 0%,  transparent); }
+}
+.kevi-mic-live { animation: kevi-mic-pulse 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .kevi-mic-live { animation: none; outline: 2px solid var(--kevi-mic); outline-offset: 1px; }
+}
+
 /* ── Dashboard charts ─────────────────────────────────────────────────────────
    Flex-wrap rather than a grid with a media query: the breakpoint that matters
    is whether the two cards fit side by side in *this column*, which is not the
