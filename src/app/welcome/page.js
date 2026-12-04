@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { after } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { sourceFromParams, withSource } from '@/lib/attribution';
@@ -8,7 +9,8 @@ import { PLANS, PLAN_ORDER, FREE_TRIAL_MINUTES } from '@/lib/plans';
 // sends a signed-out "/" here). Public and server-rendered: it is what an ad
 // lands on, often on a phone, so it is readable there too (globals.css,
 // .landing-shell). The product pictures are drawn in HTML with made-up data,
-// not screenshots of anyone's sessions.
+// not screenshots of anyone's sessions. The photographs (public/landing) are
+// generated stills of desks and windows, no people's faces: mood, not proof.
 
 export const metadata = {
   title: 'Kevi — remember every therapy session',
@@ -16,6 +18,15 @@ export const metadata = {
 };
 
 const START = '/auth?mode=signup';
+
+const STEPS = [
+  ['/landing/step-record.jpg', 'A laptop on a desk at dusk, its recording light on', 'Record the call.',
+   'Press Record in Kevi when your Zoom or Meet session starts. Both voices are captured.'],
+  ['/landing/step-read.jpg', 'An open notebook and a pen by the window', 'Read what came up.',
+   'A transcript and a calm summary: topics, key theme, emotions, breakthroughs.'],
+  ['/landing/step-carry.jpg', 'A small plant on the windowsill beside a paper calendar', 'Carry it forward.',
+   'Small practices for the week, and notes to bring to your next session.'],
+];
 
 const FAQ = [
   ['Is Kevi a replacement for therapy?',
@@ -124,26 +135,39 @@ export default async function WelcomePage({ searchParams }) {
           </div>
           <p className="lp-phone-note">Kevi runs on your computer for now — open kevi.online there to start.</p>
           </div>
-          <div className="lp-hero-pic"><AnalysisCard /></div>
+          <div className="lp-hero-pic">
+            <Image src="/landing/hero.jpg" alt="A desk by the window at dusk: an open notebook, a mug of tea and a laptop after an online session"
+              width={1232} height={928} priority sizes="(max-width: 860px) 100vw, 480px" className="lp-photo" />
+            <div className="lp-hero-card"><AnalysisCard /></div>
+          </div>
         </section>
 
         <section className="lp-section">
           <h2>How it works</h2>
           <ol className="lp-steps">
-            <li><strong>Record the call.</strong> Press Record in Kevi when your Zoom or Meet session starts. Both voices are captured.</li>
-            <li><strong>Read what came up.</strong> A transcript and a calm summary: topics, key theme, emotions, breakthroughs.</li>
-            <li><strong>Carry it forward.</strong> Small practices for the week, and notes to bring to your next session.</li>
+            {STEPS.map(([img, alt, title, text]) => (
+              <li key={title}>
+                <Image src={img} alt={alt} width={1024} height={1024} sizes="(max-width: 860px) 100vw, 320px" className="lp-step-photo" />
+                <strong>{title}</strong><span>{text}</span>
+              </li>
+            ))}
           </ol>
         </section>
 
         {/* Kevi's main audience. Worded from the situation, never as help with
             ADHD itself: Kevi is a journal, not a treatment (Terms, section 1). */}
         <section className="lp-section lp-privacy lp-adhd">
+          <div className="lp-adhd-top">
+          <div>
           <h2>Especially helpful if you have ADHD</h2>
           <p className="lp-adhd-lead">
             A good session can be gone by the evening — the insight, the thing you agreed to try, what you
             meant to say next time. Kevi holds on to it, so your head doesn’t have to.
           </p>
+          </div>
+          <Image src="/landing/adhd.jpg" alt="A hand writing in a notebook, scraps of paper gathered beside it"
+            width={1024} height={1024} sizes="(max-width: 860px) 100vw, 300px" className="lp-photo lp-adhd-photo" />
+          </div>
           <ul>
             <li><strong>Nothing to keep in your head.</strong> The whole session is written down, ready when you need it.</li>
             <li><strong>One short list for the week.</strong> The practices you agreed on, in one place — not lost in a notebook.</li>
@@ -206,6 +230,7 @@ export default async function WelcomePage({ searchParams }) {
         </section>
 
         <section className="lp-final">
+          <Image src="/landing/og.jpg" alt="" fill sizes="100vw" className="lp-final-bg" />
           <h2>Your next session starts where the last one ended.</h2>
           <Link href={start} className="lp-btn">Start free</Link>
           <p className="lp-phone-note">Open kevi.online on your computer to start.</p>
