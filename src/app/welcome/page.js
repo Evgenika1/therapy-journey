@@ -44,23 +44,6 @@ const FAQ = [
    `You get ${FREE_TRIAL_MINUTES} free minutes once, with no card. After that you choose a plan, or simply stop — nothing is charged unless you subscribe. Plans can be cancelled at any time.`],
 ];
 
-function AnalysisCard() {
-  return (
-    <div className="lp-card lp-mock" aria-hidden="true">
-      <div className="lp-mock-label">Session · 14 Nov · 52 min</div>
-      <div className="lp-mock-h">Key theme</div>
-      <p className="lp-mock-p">Criticism stays with you long after the moment, while praise slips away — at work and with your mother.</p>
-      <div className="lp-mock-h">Breakthroughs</div>
-      <ul className="lp-mock-ul">
-        <li>You noticed you had forgotten two colleagues praising your report.</li>
-        <li>Saying it out loud already felt lighter.</li>
-      </ul>
-      <div className="lp-mock-h">Emotions</div>
-      <div className="lp-chips"><span>tiredness</span><span>self-doubt</span><span>relief</span></div>
-    </div>
-  );
-}
-
 function PatternsCard() {
   return (
     <div className="lp-card lp-mock" aria-hidden="true">
@@ -136,7 +119,6 @@ export default async function WelcomePage({ searchParams }) {
           </div>
           <p className="lp-phone-note">Kevi runs on your computer for now — open kevi.online there to start.</p>
           </div>
-          <div className="lp-hero-pic"><AnalysisCard /></div>
         </section>
 
         <figure className="lp-shot lp-shot-wide">
