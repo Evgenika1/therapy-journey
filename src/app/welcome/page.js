@@ -10,8 +10,8 @@ import { PLANS, PLAN_ORDER, FREE_TRIAL_MINUTES } from '@/lib/plans';
 // lands on, often on a phone, so it is readable there too (globals.css,
 // .landing-shell). The product pictures are drawn in HTML with made-up data,
 // not screenshots of anyone's sessions. The screenshots in public/landing are
-// the real app, showing three made-up sessions written for the purpose
-// ("The visit with Mum" and two before it) — never a real person's data.
+// the real app with a real session of the owner's, translated into English
+// with the names changed ("When he was late again"), shown with her consent.
 
 export const metadata = {
   title: 'Kevi — remember every therapy session',
@@ -21,11 +21,11 @@ export const metadata = {
 const START = '/auth?mode=signup';
 
 const STEPS = [
-  ['/landing/transcript.png', 1120, 1083, 'The transcript of an example session, each turn marked Therapist or You with its time', 'Record the call.',
+  ['/landing/transcript.png', 791, 765, 'The transcript of a session, each turn marked Therapist or You with its time', 'Record the call.',
    'Press Record in Kevi when your Zoom or Meet session starts. Both voices are captured and written down.'],
-  ['/landing/summary.png', 1120, 1083, 'The summary of an example session: the topics covered and an overview', 'Read what came up.',
+  ['/landing/summary.png', 791, 765, 'The summary of a session: the topics covered and an overview', 'Read what came up.',
    'A transcript and a calm summary: topics, key theme, emotions, breakthroughs.'],
-  ['/landing/next.png', 1390, 670, 'For next session: three points to pick up, and the moments that carried the most feeling', 'Carry it forward.',
+  ['/landing/next.png', 775, 418, 'For next session: points to pick up, and the moments that carried the most feeling', 'Carry it forward.',
    'Small practices for the week, and notes to bring to your next session.'],
 ];
 
@@ -122,9 +122,9 @@ export default async function WelcomePage({ searchParams }) {
         </section>
 
         <figure className="lp-shot lp-shot-wide">
-          <Image src="/landing/app.png" alt="Kevi showing a session called The visit with Mum: the list of recent sessions on the left and the summary of topics covered on the right"
-            width={1568} height={666} priority sizes="(max-width: 1100px) 100vw, 1040px" />
-          <figcaption>The real app, with an example session.</figcaption>
+          <Image src="/landing/app.png" alt="Kevi showing a session called When he was late again: the list of recent sessions on the left and the summary of topics covered on the right"
+            width={1319} height={560} priority sizes="(max-width: 1100px) 100vw, 1040px" />
+          <figcaption>The real app, with a real session — translated into English, names changed.</figcaption>
         </figure>
 
         <section className="lp-section">
@@ -151,8 +151,8 @@ export default async function WelcomePage({ searchParams }) {
           </p>
           </div>
           <figure className="lp-shot lp-adhd-shot">
-            <Image src="/landing/patterns.png" alt="Patterns and triggers Kevi found in an example session: criticism sticks while praise slides off"
-              width={1390} height={390} sizes="(max-width: 860px) 100vw, 420px" />
+            <Image src="/landing/patterns.png" alt="Patterns and triggers Kevi found in a session: staying silent instead of setting boundaries, then feeling anger build"
+              width={775} height={246} sizes="(max-width: 860px) 100vw, 420px" />
           </figure>
           </div>
           <ul>

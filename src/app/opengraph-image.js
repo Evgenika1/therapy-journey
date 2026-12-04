@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 // The picture shown when a kevi.online link is shared (messengers, social
-// posts, ads): the promise on the left, the real app's summary of an example
-// session (public/landing/summary.png, made-up data) on the right.
+// posts, ads): the promise on the left, the real app's summary of a real
+// session (public/landing/summary.png, translated, names changed) on the right.
 export const alt = 'Kevi — remember every therapy session';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
