@@ -9,8 +9,9 @@ import { PLANS, PLAN_ORDER, FREE_TRIAL_MINUTES } from '@/lib/plans';
 // sends a signed-out "/" here). Public and server-rendered: it is what an ad
 // lands on, often on a phone, so it is readable there too (globals.css,
 // .landing-shell). The product pictures are drawn in HTML with made-up data,
-// not screenshots of anyone's sessions. The photographs (public/landing) are
-// generated stills of desks and windows, no people's faces: mood, not proof.
+// not screenshots of anyone's sessions. The screenshots in public/landing are
+// the real app, showing three made-up sessions written for the purpose
+// ("The visit with Mum" and two before it) — never a real person's data.
 
 export const metadata = {
   title: 'Kevi — remember every therapy session',
@@ -20,11 +21,11 @@ export const metadata = {
 const START = '/auth?mode=signup';
 
 const STEPS = [
-  ['/landing/step-record.jpg', 'A laptop on a desk at dusk, its recording light on', 'Record the call.',
-   'Press Record in Kevi when your Zoom or Meet session starts. Both voices are captured.'],
-  ['/landing/step-read.jpg', 'An open notebook and a pen by the window', 'Read what came up.',
+  ['/landing/transcript.png', 1120, 1083, 'The transcript of an example session, each turn marked Therapist or You with its time', 'Record the call.',
+   'Press Record in Kevi when your Zoom or Meet session starts. Both voices are captured and written down.'],
+  ['/landing/summary.png', 1120, 1083, 'The summary of an example session: the topics covered and an overview', 'Read what came up.',
    'A transcript and a calm summary: topics, key theme, emotions, breakthroughs.'],
-  ['/landing/step-carry.jpg', 'A small plant on the windowsill beside a paper calendar', 'Carry it forward.',
+  ['/landing/next.png', 1390, 670, 'For next session: three points to pick up, and the moments that carried the most feeling', 'Carry it forward.',
    'Small practices for the week, and notes to bring to your next session.'],
 ];
 
@@ -135,19 +136,21 @@ export default async function WelcomePage({ searchParams }) {
           </div>
           <p className="lp-phone-note">Kevi runs on your computer for now — open kevi.online there to start.</p>
           </div>
-          <div className="lp-hero-pic">
-            <Image src="/landing/hero.jpg" alt="A desk by the window at dusk: an open notebook, a mug of tea and a laptop after an online session"
-              width={1232} height={928} priority sizes="(max-width: 860px) 100vw, 480px" className="lp-photo" />
-            <div className="lp-hero-card"><AnalysisCard /></div>
-          </div>
+          <div className="lp-hero-pic"><AnalysisCard /></div>
         </section>
+
+        <figure className="lp-shot lp-shot-wide">
+          <Image src="/landing/app.png" alt="Kevi showing a session called The visit with Mum: the list of recent sessions on the left and the summary of topics covered on the right"
+            width={1568} height={666} priority sizes="(max-width: 1100px) 100vw, 1040px" />
+          <figcaption>The real app, with an example session.</figcaption>
+        </figure>
 
         <section className="lp-section">
           <h2>How it works</h2>
           <ol className="lp-steps">
-            {STEPS.map(([img, alt, title, text]) => (
+            {STEPS.map(([img, w, h, alt, title, text]) => (
               <li key={title}>
-                <Image src={img} alt={alt} width={1024} height={1024} sizes="(max-width: 860px) 100vw, 320px" className="lp-step-photo" />
+                <Image src={img} alt={alt} width={w} height={h} sizes="(max-width: 860px) 100vw, 320px" className="lp-step-shot" />
                 <strong>{title}</strong><span>{text}</span>
               </li>
             ))}
@@ -165,8 +168,10 @@ export default async function WelcomePage({ searchParams }) {
             meant to say next time. Kevi holds on to it, so your head doesn’t have to.
           </p>
           </div>
-          <Image src="/landing/adhd.jpg" alt="A hand writing in a notebook, scraps of paper gathered beside it"
-            width={1024} height={1024} sizes="(max-width: 860px) 100vw, 300px" className="lp-photo lp-adhd-photo" />
+          <figure className="lp-shot lp-adhd-shot">
+            <Image src="/landing/patterns.png" alt="Patterns and triggers Kevi found in an example session: criticism sticks while praise slides off"
+              width={1390} height={390} sizes="(max-width: 860px) 100vw, 420px" />
+          </figure>
           </div>
           <ul>
             <li><strong>Nothing to keep in your head.</strong> The whole session is written down, ready when you need it.</li>
@@ -230,7 +235,6 @@ export default async function WelcomePage({ searchParams }) {
         </section>
 
         <section className="lp-final">
-          <Image src="/landing/og.jpg" alt="" fill sizes="100vw" className="lp-final-bg" />
           <h2>Your next session starts where the last one ended.</h2>
           <Link href={start} className="lp-btn">Start free</Link>
           <p className="lp-phone-note">Open kevi.online on your computer to start.</p>

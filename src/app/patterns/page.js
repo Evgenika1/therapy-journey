@@ -99,7 +99,7 @@ export default function PatternsPage() {
               What <em style={{ fontStyle: 'italic' }}>repeats</em>
             </h1>
             <p style={{ fontSize: 13.5, color: MUTED, margin: 0, lineHeight: 1.6 }}>
-              What only shows up when your sessions are read together, rather than one at a time.
+              What only shows up when your sessions are read together, rather than one at a time. Found by AI, so it can be wrong: take what fits, leave what doesn’t.
             </p>
           </div>
 

@@ -87,7 +87,7 @@ const CHAT_COPY = {
   ask: t => `Ask about "${t}"`,
   tryOne: 'Try one of these to get started:',
   cbtLabel: 'Or work with a thought:',
-  disclaimer: 'Kevi is not a replacement for therapy. In crisis, reach out to a professional.',
+  disclaimer: 'Kevi can make mistakes and is not a replacement for therapy. In crisis, reach out to a professional.',
 };
 
 
@@ -2151,6 +2151,8 @@ function SessionsPageInner() {
                   return (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10 }}>
+                        {/* The summary is the model's reading of the session, not a record of it. */}
+                        <span style={{ fontSize: 12, color: MUTED, marginRight: 'auto', lineHeight: 1.4 }}>Written by AI — it can get things wrong. Check it against your memory and the transcript.</span>
                         {analyseError && <span style={{ fontSize: 12, color: '#DC2626' }}>{analyseError}</span>}
                         <button onClick={analyseSession} disabled={analysing}
                           style={{ padding: '6px 14px', borderRadius: 9, border: `1px solid ${BORDER}`, background: 'transparent', color: analysing ? MUTED : A, fontSize: 12.5, fontWeight: 500, cursor: analysing ? 'default' : 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
