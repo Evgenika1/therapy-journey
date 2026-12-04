@@ -15,7 +15,7 @@ import { PLANS, PLAN_ORDER, FREE_TRIAL_MINUTES } from '@/lib/plans';
 
 export const metadata = {
   title: 'Kevi — remember every therapy session',
-  description: `Record your online therapy sessions, get a transcript and a gentle summary of what came up, and bring it into the next one. ${FREE_TRIAL_MINUTES} free minutes, no card.`,
+  description: `Record your online therapy sessions, get a transcript and a gentle summary of what came up, and bring it into the next one. ${FREE_TRIAL_MINUTES} free minutes, no card needed.`,
 };
 
 const START = '/auth?mode=signup';
@@ -41,7 +41,7 @@ const FAQ = [
   ['Who can see my sessions?',
    'Only you. Your data is stored in the EU, encrypted, never sold and never used for advertising. You can download everything or delete your account at any time.'],
   ['What happens after the free minutes?',
-   `You get ${FREE_TRIAL_MINUTES} free minutes once, with no card. After that you choose a plan, or simply stop — nothing is charged unless you subscribe. Plans can be cancelled at any time.`],
+   `You get ${FREE_TRIAL_MINUTES} free minutes once, no card needed. After that you choose a plan, or simply stop — nothing is charged unless you subscribe. Plans can be cancelled at any time.`],
 ];
 
 function PatternsCard() {
@@ -115,7 +115,7 @@ export default async function WelcomePage({ searchParams }) {
             you walk into the next session knowing where you left off.
           </p>
           <div className="lp-cta-row">
-            <Link href={start} className="lp-btn">Start free — {FREE_TRIAL_MINUTES} minutes, no card</Link>
+            <Link href={start} className="lp-btn">Start free — {FREE_TRIAL_MINUTES} minutes, no card needed</Link>
           </div>
           <p className="lp-phone-note">Kevi runs on your computer for now — open kevi.online there to start.</p>
           </div>
@@ -123,7 +123,7 @@ export default async function WelcomePage({ searchParams }) {
 
         <figure className="lp-shot lp-shot-wide">
           <Image src="/landing/app.png" alt="Kevi showing a session called When he was late again: the list of recent sessions on the left and the summary of topics covered on the right"
-            width={1319} height={560} priority sizes="(max-width: 1100px) 100vw, 1040px" />
+            width={1568} height={684} priority sizes="(max-width: 1100px) 100vw, 1040px" />
           <figcaption>The real app, with a real session — translated into English, names changed.</figcaption>
         </figure>
 

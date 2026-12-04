@@ -10,7 +10,7 @@ export const metadata = {
   description: 'Remember every therapy session: transcripts and gentle summaries of your online sessions.',
   openGraph: {
     title: 'Kevi — remember every therapy session',
-    description: 'Transcripts and gentle summaries of your online therapy sessions. 30 free minutes, no card.',
+    description: 'Transcripts and gentle summaries of your online therapy sessions. 30 free minutes, no card needed.',
     type: 'website',
     siteName: 'Kevi',
   },
