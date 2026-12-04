@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { createClient } from '@/lib/supabase';
 import { useTheme } from '@/lib/ThemeContext';
 import { canCreateAccount, consentMetadata } from '@/lib/signupConsent';
+import { sourceFromParams, sourceMetadata } from '@/lib/attribution';
 import { FREE_TRIAL_MINUTES, PLANS } from '@/lib/plans';
 
 export default function AuthPage() {
@@ -106,7 +107,10 @@ export default function AuthPage() {
       const { data, error: err } = await supabase.auth.signUp({
         email: email.trim().toLowerCase(), password,
         // Links from our emails land on /auth/confirm (see src/lib/authLink.js).
-        options: { data: consentMetadata(), emailRedirectTo: `${window.location.origin}/auth/confirm` },
+        options: {
+          // Which ad or post brought them, if any (src/lib/attribution.js).
+          data: { ...consentMetadata(), ...sourceMetadata(sourceFromParams(new URLSearchParams(window.location.search))) },
+          emailRedirectTo: `${window.location.origin}/auth/confirm` },
       });
       if (err) {
         if (err.message?.toLowerCase().includes('sending confirmation email') ||

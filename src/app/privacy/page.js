@@ -20,7 +20,7 @@ const SUB_PROCESSORS = [
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="23 November 2026">
+    <LegalPage title="Privacy Policy" updated="4 December 2026">
       <h2>1. Who we are</h2>
       <p>
         Kevi is a private companion app for therapy and coaching, operated by Newlife app, based in the
@@ -53,6 +53,12 @@ export default function PrivacyPage() {
           sessions.
         </li>
         <li><strong>Technical data:</strong> basic information needed to run the service securely.</li>
+        <li>
+          <strong>How you found us:</strong> if you arrived through a link tagged with a source (for example an
+          ad or a post), the name of that source and campaign is saved with your account when you sign up.
+          Visits to our home page are counted per source as a plain number; we do not use cookies or tracking
+          pixels for this, and nothing identifies you as a visitor.
+        </li>
         <li>
           <strong>Error reports:</strong> when something breaks, a technical report of the error (what failed, on
           which page, browser and device type). Reports never include your recordings, transcripts, notes or

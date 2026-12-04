@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { after } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
+import { sourceFromParams, withSource } from '@/lib/attribution';
 import { PLANS, PLAN_ORDER, FREE_TRIAL_MINUTES } from '@/lib/plans';
 
 // The page a visitor without an account sees at kevi.online (AuthProvider
@@ -74,7 +77,28 @@ function HomeworkCard() {
   );
 }
 
-export default function WelcomePage() {
+// One visit for this source, after the page has gone out, so counting never
+// slows the page or breaks it. Anonymous key, no cookies: the visitor is not
+// identified, only the tally grows (migration 029).
+function countVisit({ source, campaign }) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return;
+  after(async () => {
+    try {
+      const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { error } = await sb.rpc('count_landing_visit', { p_source: source, p_campaign: campaign });
+      if (error) console.warn('[welcome] count visit:', error.message);
+    } catch (e) {
+      console.warn('[welcome] count visit:', e?.message);
+    }
+  });
+}
+
+export default async function WelcomePage({ searchParams }) {
+  const src = sourceFromParams(await searchParams);
+  countVisit(src);
+  const start = withSource(START, src);
   return (
     <div className="landing-shell">
       <header className="lp-header">
@@ -82,7 +106,7 @@ export default function WelcomePage() {
         <nav className="lp-header-nav">
           <a href="#pricing">Pricing</a>
           <Link href="/auth">Sign in</Link>
-          <Link href={START} className="lp-btn lp-btn-small">Start free</Link>
+          <Link href={start} className="lp-btn lp-btn-small">Start free</Link>
         </nav>
       </header>
 
@@ -96,7 +120,7 @@ export default function WelcomePage() {
             you walk into the next session knowing where you left off.
           </p>
           <div className="lp-cta-row">
-            <Link href={START} className="lp-btn">Start free — {FREE_TRIAL_MINUTES} minutes, no card</Link>
+            <Link href={start} className="lp-btn">Start free — {FREE_TRIAL_MINUTES} minutes, no card</Link>
           </div>
           <p className="lp-phone-note">Kevi runs on your computer for now — open kevi.online there to start.</p>
           </div>
@@ -183,7 +207,7 @@ export default function WelcomePage() {
 
         <section className="lp-final">
           <h2>Your next session starts where the last one ended.</h2>
-          <Link href={START} className="lp-btn">Start free</Link>
+          <Link href={start} className="lp-btn">Start free</Link>
           <p className="lp-phone-note">Open kevi.online on your computer to start.</p>
         </section>
       </main>

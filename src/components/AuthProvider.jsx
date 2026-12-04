@@ -41,8 +41,9 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (loading) return;
     // A visitor without an account who opens kevi.online sees what Kevi is
-    // first (/welcome); any other app page still goes to sign-in.
-    if (!user && !isPublicPath(pathname)) router.replace(pathname === '/' ? '/welcome' : '/auth');
+    // first (/welcome), keeping an ad's utm tags; any other app page still
+    // goes to sign-in.
+    if (!user && !isPublicPath(pathname)) router.replace(pathname === '/' ? `/welcome${window.location.search}` : '/auth');
     if (user && pathname === '/auth') router.replace('/');
   }, [user, loading, pathname, router]);
 
