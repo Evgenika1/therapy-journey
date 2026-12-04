@@ -14,8 +14,9 @@
 // Claude call combined — and it anchors the exchange rate for the whole
 // "minutes" display, so it is worth stating exactly what this figure covers.
 //
-// $0.23/hour: Universal-3.5 Pro with speaker diarization, taken from the
-// account's own billing page rather than a list price. Both parts matter —
+// $0.23/hour: AssemblyAI-STT-3.7 ($0.21) with speaker diarization (+$0.02),
+// the same as Universal-3.5 Pro before it (switched 2026-12-04, see
+// SPEECH_MODELS); first taken from the account's own billing page. Both parts matter —
 // TRANSCRIBE_CONFIG sends speaker_labels, and the tier is not the cheapest one
 // — so a rate copied off a pricing page would understate what we actually pay.
 // Re-check it if either the tier or that config changes.

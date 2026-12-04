@@ -22,7 +22,15 @@ export const AAI_HEADERS = () => ({
 // language_confidence_threshold makes AssemblyAI error out when it cannot
 // confidently detect a language, which is what triggers the forced-Russian
 // retry below rather than letting it guess wrong.
+// The model is named, not left to AssemblyAI's default, so a change of default
+// (assemblyai-stt-3-7 from 2026-12-08) cannot change our transcripts unseen.
+// stt-3-7 covers 32 languages, Russian and English included; universal-2 takes
+// the languages it does not. Checked 2026-12-04 on the EU endpoint: English
+// with detection, and Russian forced, both transcribe with two speakers.
+export const SPEECH_MODELS = ['assemblyai-stt-3-7', 'universal-2'];
+
 export const TRANSCRIBE_CONFIG = {
+  speech_models: SPEECH_MODELS,
   // Speaker diarization — returns per-speaker `utterances` so the transcript can
   // be rendered as a dialogue instead of one paragraph.
   speaker_labels: true,
@@ -31,7 +39,7 @@ export const TRANSCRIBE_CONFIG = {
 };
 
 // Config for the second attempt: the app's primary language, detection off.
-export const FORCED_RU_CONFIG = { speaker_labels: true, language_code: 'ru' };
+export const FORCED_RU_CONFIG = { speech_models: SPEECH_MODELS, speaker_labels: true, language_code: 'ru' };
 
 const lower = t => (t?.error || '').toLowerCase();
 
