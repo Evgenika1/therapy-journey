@@ -122,9 +122,14 @@ const LIVE_FLUSH_CHUNKS = 5;
 // destination, so it cannot alter the recorded signal. Uses requestAnimationFrame
 // (not setInterval, so it doesn't touch the recording timer) and lives in its own
 // component so the ~60fps updates don't re-render the whole page.
-function AudioLevelMeter({ stream, source, paused, A, MUTED, TEXT }) {
+function AudioLevelMeter({ stream, tabTracks, source, paused, A, MUTED, TEXT }) {
   const [bars, setBars] = useState(() => new Array(9).fill(0));
   const [silentTooLong, setSilentTooLong] = useState(false);
+  // Online call: the call's own sound, watched apart from the mix. With
+  // headphones the mic cannot pick the other person up, so if the shared tab
+  // stays silent the recording holds only one voice. Say so while it can be fixed.
+  const [callHeard, setCallHeard] = useState(false);
+  const [callSilentTooLong, setCallSilentTooLong] = useState(false);
   const silentSinceRef = useRef(null);
   const pausedRef = useRef(paused);
   pausedRef.current = paused; // keep the rAF loop (deps: [stream]) reading the live value
@@ -138,8 +143,27 @@ function AudioLevelMeter({ stream, source, paused, A, MUTED, TEXT }) {
     analyser.fftSize = 64; // tiny — 32 bins
     src.connect(analyser); // passive tap — analyser is NOT connected onward
     const data = new Uint8Array(analyser.frequencyBinCount);
+    let tabAnalyser = null, tabSrc = null, tabData = null, callSince = performance.now(), callEver = false;
+    if (tabTracks?.length) {
+      tabSrc = ctx.createMediaStreamSource(new MediaStream(tabTracks));
+      tabAnalyser = ctx.createAnalyser();
+      tabAnalyser.fftSize = 64;
+      tabSrc.connect(tabAnalyser); // passive tap, like the one above
+      tabData = new Uint8Array(tabAnalyser.frequencyBinCount);
+    }
+    setCallHeard(false); setCallSilentTooLong(false);
     let raf;
     const tick = () => {
+      if (tabAnalyser) {
+        tabAnalyser.getByteFrequencyData(tabData);
+        const t = performance.now();
+        const callActive = Array.from({ length: 9 }, (_, i) => tabData[i * 2] / 255).some(b => b > 0.08);
+        if (callActive || pausedRef.current) callSince = t;
+        if (callActive && !callEver) { callEver = true; setCallHeard(true); }
+        // Before the call has made any sound, 15 s; after, a long pause in the
+        // conversation is normal, so only a full minute of silence counts.
+        setCallSilentTooLong(t - callSince > (callEver ? 60000 : 15000));
+      }
       analyser.getByteFrequencyData(data);
       const next = Array.from({ length: 9 }, (_, i) => data[i * 2] / 255);
       setBars(next);
@@ -157,9 +181,10 @@ function AudioLevelMeter({ stream, source, paused, A, MUTED, TEXT }) {
     return () => {
       cancelAnimationFrame(raf);
       try { src.disconnect(); } catch {}
+      try { tabSrc?.disconnect(); } catch {}
       try { ctx.close(); } catch {}
     };
-  }, [stream]);
+  }, [stream, tabTracks]);
   const active = bars.some(b => b > 0.08);
   const warning = source === 'online'
     ? '⚠️ No sound coming through — check that the call\u2019s tab is shared with audio and your microphone works'
@@ -182,6 +207,19 @@ function AudioLevelMeter({ stream, source, paused, A, MUTED, TEXT }) {
         <div style={{ width: 7, height: 7, borderRadius: '50%', background: paused ? MUTED : (active ? A : MUTED), transition: 'background 0.2s' }} />
         <span style={{ fontSize: 12.5, color: paused ? MUTED : (active ? TEXT : MUTED), fontWeight: 500 }}>{paused ? 'Paused' : (active ? 'Hearing your voice' : 'Listening…')}</span>
       </div>
+      {tabTracks?.length > 0 && !paused && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+          <div style={{ width: 7, height: 7, borderRadius: '50%', background: callHeard ? A : MUTED, transition: 'background 0.2s' }} />
+          <span style={{ fontSize: 12.5, color: callHeard ? TEXT : MUTED, fontWeight: 500 }}>{callHeard ? 'Hearing the call' : 'Waiting for sound from the call…'}</span>
+        </div>
+      )}
+      {tabTracks?.length > 0 && callSilentTooLong && !silentTooLong && (
+        <p style={{ fontSize: 12.5, color: '#DC2626', fontWeight: 500, margin: 0, textAlign: 'center', lineHeight: 1.5, maxWidth: 340 }}>
+          ⚠️ No sound is coming from the call, so only your voice is being recorded. Stop, press Record again and pick
+          the browser tab where the call is playing (Meet, or Zoom opened in Chrome), with “Share tab audio” on.
+          For a call in the Zoom or Teams app, pick “Entire screen” and turn on “Share system audio”.
+        </p>
+      )}
       {silentTooLong && (
         <p style={{ fontSize: 12.5, color: '#DC2626', fontWeight: 500, margin: 0, textAlign: 'center', lineHeight: 1.5 }}>{warning}</p>
       )}
@@ -689,12 +727,17 @@ function SessionsPageInner() {
         // An online session: the call's tab (the other person) and the mic
         // (you), mixed. With headphones neither alone has both voices. Chrome
         // needs video:true to offer "Share tab audio"; the video is dropped.
-        const display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        // selfBrowserSurface: Kevi's own tab is never the call, so it is not
+        // offered. systemAudio: a call in the Zoom or Teams app is not a tab;
+        // "Entire screen" with system audio picks it up where Chrome can.
+        const display = await navigator.mediaDevices.getDisplayMedia({
+          video: true, audio: true, selfBrowserSurface: 'exclude', systemAudio: 'include', surfaceSwitching: 'include',
+        });
         const tabTracks = display.getAudioTracks();
         display.getVideoTracks().forEach(t => t.stop());
         if (tabTracks.length === 0) {
           display.getTracks().forEach(t => t.stop());
-          setSpeechError('The call\u2019s sound was not shared \u2014 choose the tab with the call and tick \u201cShare tab audio\u201d.');
+          setSpeechError('The call\u2019s sound was not shared \u2014 choose the tab with the call and tick \u201cShare tab audio\u201d. For a call in the Zoom or Teams app, choose \u201cEntire screen\u201d and turn on \u201cShare system audio\u201d.');
           setAwaitingAccess(false);
           startGuardRef.current = false; return;
         }
@@ -1918,7 +1961,7 @@ function SessionsPageInner() {
                     cover the first {Math.round(trialLeftRef.current)} minutes. Choose a plan afterwards to transcribe all of it.
                   </div>
                 )}
-                <AudioLevelMeter stream={mediaRef.current?.stream} source={captureSource} paused={isPaused} A={A} MUTED={MUTED} TEXT={TEXT} />
+                <AudioLevelMeter stream={mediaRef.current?.stream} tabTracks={mixRef.current?.tabTracks} source={captureSource} paused={isPaused} A={A} MUTED={MUTED} TEXT={TEXT} />
                       </div>
 
                       {/* Pill controls */}
