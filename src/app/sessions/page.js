@@ -1858,6 +1858,26 @@ function SessionsPageInner() {
                           ))}
                         </select>
                       )}
+                      {(() => {
+                        // A Bluetooth headset's mic in the browser often records next to
+                        // nothing (a 4-minute test held only hiss at -48 dB). The voice is
+                        // better taken by the computer's own mic; the headphones still play.
+                        const chosen = micDevices.find(d => d.deviceId === (selectedMicId || 'default'));
+                        const builtIn = micDevices.find(d => /built-in|встроен/i.test(d.label) && d.deviceId !== 'default');
+                        if (!chosen || !/bluetooth|airpods|headset|headphone|buds/i.test(chosen.label)) return null;
+                        return (
+                          <p style={{ fontSize: 12, color: MUTED, margin: '8px 0 0', lineHeight: 1.5 }}>
+                            Headphone microphones often record very quietly in the browser.{' '}
+                            {builtIn
+                              ? <button type="button" onClick={() => setSelectedMicId(builtIn.deviceId)}
+                                  style={{ background: 'none', border: 'none', padding: 0, color: A, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>
+                                  Use {builtIn.label.replace(/\s*\(.*\)$/, '')} for your voice
+                                </button>
+                              : 'If your voice is missing, choose the computer’s built-in microphone.'}
+                            {builtIn && ' — you can keep listening in the headphones.'}
+                          </p>
+                        );
+                      })()}
                     </div>
 
                     <div style={{ display: 'flex', gap: 10 }}>
