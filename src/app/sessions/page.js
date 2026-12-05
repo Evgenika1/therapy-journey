@@ -101,6 +101,9 @@ const CHAT_COPY = {
 // costs one API round-trip that returns empty.
 // (thresholds live in @/lib/recordingOutcome, next to the rule that uses them)
 
+const HEADSET_RE = /bluetooth|airpods|headset|headphone|buds|jbl|bose|sony wh|beats/i;
+const BUILT_IN_RE = /built-in|встроен|macbook/i;
+
 function getSupportedMimeType() {
   const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
   return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
@@ -279,7 +282,10 @@ function SessionsPageInner() {
   const [saved,              setSaved]              = useState(false);
   const [showPreMood,        setShowPreMood]        = useState(false);
   const [preRecordMoodIdx,   setPreRecordMoodIdx]   = useState(null);
-  const [captureSource,      setCaptureSource]      = useState('mic'); // 'mic' (microphone: one click, works with the Zoom app on speakers) | 'online' (call tab + mic, for headphones)
+  const [captureSource,      setCaptureSourceRaw]   = useState('mic');
+  const [showMicPicker,      setShowMicPicker]      = useState(false);
+  const setCaptureSource = (v) => { setCaptureSourceRaw(v); try { localStorage.setItem('kevi.captureSource', v); } catch {} };
+  useEffect(() => { try { const v = localStorage.getItem('kevi.captureSource'); if (v === 'mic' || v === 'online') setCaptureSourceRaw(v); } catch {} }, []); // 'mic' (microphone: one click, works with the Zoom app on speakers) | 'online' (call tab + mic, for headphones)
   // Therapy or coaching, chosen in the record window too (it used to be only on
   // the Dashboard, and a recording started here silently took the last one).
   // rememberKind stores it, and saving reads it back with readLastKind.
@@ -748,6 +754,18 @@ function SessionsPageInner() {
           const audio = { echoCancellation: true, noiseSuppression: false, autoGainControl: true };
           if (selectedMicId) audio.deviceId = { exact: selectedMicId };
           mic = await navigator.mediaDevices.getUserMedia({ audio });
+          // With no mic chosen, the system default is often the Bluetooth
+          // headset, whose mic records next to nothing in the browser (a test
+          // held only hiss). The headphones are for listening; take the voice
+          // from the computer's own mic. Labels are readable only now.
+          if (!selectedMicId && HEADSET_RE.test(mic.getAudioTracks()[0]?.label || '')) {
+            const builtIn = (await navigator.mediaDevices.enumerateDevices())
+              .find(d => d.kind === 'audioinput' && d.deviceId !== 'default' && BUILT_IN_RE.test(d.label));
+            if (builtIn) {
+              const better = await navigator.mediaDevices.getUserMedia({ audio: { ...audio, deviceId: { exact: builtIn.deviceId } } }).catch(() => null);
+              if (better) { mic.getTracks().forEach(t => t.stop()); mic = better; }
+            }
+          }
         } catch {
           tabTracks.forEach(t => t.stop());
           setSpeechError('Microphone access was denied, so your own voice would not be recorded. Allow the microphone for this site, then try again.');
@@ -1816,68 +1834,45 @@ function SessionsPageInner() {
                       })}
                     </div>
 
-                    {/* Audio source */}
+                    {/* Audio source: one question anyone can answer. Speakers → the
+                        mic hears both voices, whatever app the call is in.
+                        Headphones → the call's tab plus the mic, mixed. */}
                     <div style={{ marginBottom: 24 }}>
-                      {/* The simple default is the microphone: one click, and with
-                          speakers it hears both voices, whatever app the call is in
-                          (Zoom app included). The tab + mic mix is only needed with
-                          headphones, so it is a quiet link, not an equal choice. */}
-                      {captureSource === 'mic' ? (
-                        <div style={{ marginBottom: 10 }}>
-                          <p style={{ fontSize: 13.5, color: TEXT, margin: '0 0 4px', lineHeight: 1.5 }}>
-                            <strong>Kevi records through your microphone.</strong>
-                          </p>
-                          <p style={{ fontSize: 12, color: MUTED, margin: '0 0 6px', lineHeight: 1.5 }}>
-                            On a Zoom or video call, use your speakers, not headphones, so both voices are recorded.
-                          </p>
-                          <button type="button" onClick={() => setCaptureSource('online')}
-                            style={{ background: 'none', border: 'none', padding: 0, color: A, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>
-                            Wearing headphones? Record the call from a browser tab →
-                          </button>
-                        </div>
-                      ) : (
-                        <div style={{ marginBottom: 10 }}>
-                          <p style={{ fontSize: 13.5, color: TEXT, margin: '0 0 4px', lineHeight: 1.5 }}>
-                            <strong>Records the call’s browser tab and your microphone</strong> — for headphones.
-                          </p>
-                          <p style={{ fontSize: 12, color: MUTED, margin: '0 0 6px', lineHeight: 1.5 }}>
-                            The call must be open in your browser (in Zoom: “Join from your browser”). Next, pick its tab and tick “Share tab audio”.
-                          </p>
-                          <button type="button" onClick={() => setCaptureSource('mic')}
-                            style={{ background: 'none', border: 'none', padding: 0, color: A, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>
-                            ← Just use my microphone
-                          </button>
-                        </div>
-                      )}
+                      <p style={{ fontSize: 13, color: MUTED, margin: '0 0 8px', textAlign: 'center' }}>How will you hear the session?</p>
+                      <div role="radiogroup" aria-label="How you will hear the session" style={{ display: 'flex', gap: 8 }}>
+                        {[['mic', '🔊', 'Speakers'], ['online', '🎧', 'Headphones']].map(([v, icon, label]) => {
+                          const on = captureSource === v;
+                          return (
+                            <button key={v} type="button" role="radio" aria-checked={on} onClick={() => setCaptureSource(v)}
+                              style={{ flex: 1, padding: '12px 8px', borderRadius: 12, border: `2px solid ${on ? A : BORDER}`, background: on ? A + '14' : 'transparent', color: on ? TEXT : MUTED, fontSize: 14, fontWeight: on ? 600 : 500, cursor: 'pointer', fontFamily: 'inherit' }}>
+                              <span style={{ fontSize: 22, display: 'block', marginBottom: 2 }}>{icon}</span>{label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p style={{ fontSize: 12, color: MUTED, margin: '8px 0 0', lineHeight: 1.5, textAlign: 'center' }}>
+                        {captureSource === 'online'
+                          ? 'Open the call in Chrome first (Zoom: \u201cJoin from your browser\u201d). Kevi will show you what to click next.'
+                          : 'Kevi records the room through your microphone, so it hears both of you.'}
+                      </p>
                       {micDevices.length > 0 && (
-                        <select value={selectedMicId} onChange={e => setSelectedMicId(e.target.value)}
-                          style={{ width: '100%', boxSizing: 'border-box', padding: '9px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 13, fontFamily: 'inherit', outline: 'none' }}>
-                          <option value="">Default microphone</option>
-                          {micDevices.map((d, i) => (
-                            <option key={d.deviceId || i} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>
-                          ))}
-                        </select>
+                        <div style={{ textAlign: 'center', marginTop: 6 }}>
+                          {!showMicPicker ? (
+                            <button type="button" onClick={() => setShowMicPicker(true)}
+                              style={{ background: 'none', border: 'none', padding: 0, color: MUTED, fontSize: 11.5, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline' }}>
+                              Change microphone
+                            </button>
+                          ) : (
+                            <select value={selectedMicId} onChange={e => setSelectedMicId(e.target.value)}
+                              style={{ width: '100%', boxSizing: 'border-box', padding: '9px 12px', borderRadius: 10, border: `1px solid ${BORDER}`, background: BG, color: TEXT, fontSize: 13, fontFamily: 'inherit', outline: 'none' }}>
+                              <option value="">{captureSource === 'online' ? 'Automatic (the computer\u2019s own mic)' : 'Default microphone'}</option>
+                              {micDevices.map((d, i) => (
+                                <option key={d.deviceId || i} value={d.deviceId}>{d.label || `Microphone ${i + 1}`}</option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
                       )}
-                      {(() => {
-                        // A Bluetooth headset's mic in the browser often records next to
-                        // nothing (a 4-minute test held only hiss at -48 dB). The voice is
-                        // better taken by the computer's own mic; the headphones still play.
-                        const chosen = micDevices.find(d => d.deviceId === (selectedMicId || 'default'));
-                        const builtIn = micDevices.find(d => /built-in|встроен/i.test(d.label) && d.deviceId !== 'default');
-                        if (!chosen || !/bluetooth|airpods|headset|headphone|buds/i.test(chosen.label)) return null;
-                        return (
-                          <p style={{ fontSize: 12, color: MUTED, margin: '8px 0 0', lineHeight: 1.5 }}>
-                            Headphone microphones often record very quietly in the browser.{' '}
-                            {builtIn
-                              ? <button type="button" onClick={() => setSelectedMicId(builtIn.deviceId)}
-                                  style={{ background: 'none', border: 'none', padding: 0, color: A, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>
-                                  Use {builtIn.label.replace(/\s*\(.*\)$/, '')} for your voice
-                                </button>
-                              : 'If your voice is missing, choose the computer’s built-in microphone.'}
-                            {builtIn && ' — you can keep listening in the headphones.'}
-                          </p>
-                        );
-                      })()}
                     </div>
 
                     <div style={{ display: 'flex', gap: 10 }}>
@@ -1913,14 +1908,21 @@ function SessionsPageInner() {
                   <div role="status" style={{ textAlign: 'center', padding: '24px 8px' }}>
                     {awaitingAccess ? (
                       <>
-                        <p style={{ fontSize: 15, color: TEXT, margin: '0 0 6px' }}>
-                          {captureSource === 'online' ? 'Choose the call\u2019s tab' : 'Allow microphone access'}
+                        <p style={{ fontSize: 15, color: TEXT, margin: '0 0 12px' }}>
+                          {captureSource === 'online' ? 'In the window Chrome just opened:' : 'Allow microphone access'}
                         </p>
-                        <p style={{ fontSize: 12.5, color: MUTED, margin: 0, lineHeight: 1.6 }}>
-                          {captureSource === 'online'
-                            ? 'Pick the tab with your call and tick \u201cShare tab audio\u201d. Then allow the microphone, so your own voice is recorded too.'
-                            : 'Your browser is asking whether Kevi may use the microphone \u2014 choose Allow.'}
-                        </p>
+                        {captureSource === 'online' ? (
+                          <ol style={{ textAlign: 'left', fontSize: 13.5, color: TEXT, lineHeight: 1.6, margin: '0 auto', paddingLeft: 22, maxWidth: 320 }}>
+                            <li>Click <strong>Chrome Tab</strong> at the top.</li>
+                            <li>Click the tab with your call (Zoom, Meet…).</li>
+                            <li>Keep <strong>Share tab audio</strong> switched on.</li>
+                            <li>Click <strong>Share</strong>, then <strong>Allow</strong> the microphone.</li>
+                          </ol>
+                        ) : (
+                          <p style={{ fontSize: 12.5, color: MUTED, margin: 0, lineHeight: 1.6 }}>
+                            Your browser is asking whether Kevi may use the microphone \u2014 choose Allow.
+                          </p>
+                        )}
                       </>
                     ) : (
                       <>
