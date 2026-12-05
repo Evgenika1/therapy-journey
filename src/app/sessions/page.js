@@ -1840,7 +1840,7 @@ function SessionsPageInner() {
                     <div style={{ marginBottom: 24 }}>
                       <p style={{ fontSize: 13, color: MUTED, margin: '0 0 8px', textAlign: 'center' }}>How will you hear the session?</p>
                       <div role="radiogroup" aria-label="How you will hear the session" style={{ display: 'flex', gap: 8 }}>
-                        {[['mic', '🔊', 'Speakers'], ['online', '🎧', 'Headphones']].map(([v, icon, label]) => {
+                        {[['mic', '💻', 'Out loud from the laptop'], ['online', '🎧', 'Headphones']].map(([v, icon, label]) => {
                           const on = captureSource === v;
                           return (
                             <button key={v} type="button" role="radio" aria-checked={on} onClick={() => setCaptureSource(v)}
@@ -1853,7 +1853,7 @@ function SessionsPageInner() {
                       <p style={{ fontSize: 12, color: MUTED, margin: '8px 0 0', lineHeight: 1.5, textAlign: 'center' }}>
                         {captureSource === 'online'
                           ? 'Open the call in Chrome first (Zoom: \u201cJoin from your browser\u201d). Kevi will show you what to click next.'
-                          : 'Kevi records the room through your microphone, so it hears both of you.'}
+                          : 'Sound comes out of the laptop (or speakers), so its microphone hears both of you.'}
                       </p>
                       {micDevices.length > 0 && (
                         <div style={{ textAlign: 'center', marginTop: 6 }}>
