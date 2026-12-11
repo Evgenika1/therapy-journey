@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { after } from 'next/server';
+import { headers } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
-import { sourceFromParams, withSource } from '@/lib/attribution';
+import { sourceFromParams, withSource, isBot } from '@/lib/attribution';
 import { PLANS, PLAN_ORDER, FREE_TRIAL_MINUTES } from '@/lib/plans';
 
 // The page a visitor without an account sees at kevi.online (AuthProvider
@@ -74,8 +75,10 @@ function HomeworkCard() {
 
 // One visit for this source, after the page has gone out, so counting never
 // slows the page or breaks it. Anonymous key, no cookies: the visitor is not
-// identified, only the tally grows (migration 029).
-function countVisit({ source, campaign }) {
+// identified, only the tally grows (migration 029). Robots (ad review, link
+// previews) are skipped, so the funnel shows people, not crawlers.
+function countVisit({ source, campaign }, userAgent) {
+  if (isBot(userAgent)) return;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return;
@@ -92,7 +95,7 @@ function countVisit({ source, campaign }) {
 
 export default async function WelcomePage({ searchParams }) {
   const src = sourceFromParams(await searchParams);
-  countVisit(src);
+  countVisit(src, (await headers()).get('user-agent'));
   const start = withSource(START, src);
   return (
     <div className="landing-shell">

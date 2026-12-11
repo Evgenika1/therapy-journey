@@ -58,3 +58,14 @@ export function sourceMetadata({ source, campaign } = {}) {
   if (!source || source === 'direct') return {};
   return campaign ? { signup_source: source, signup_campaign: campaign } : { signup_source: source };
 }
+
+// Robots that fetch the landing page are not visitors: Google's ad review
+// (AdsBot) opens every ad's link, link previews in chats do the same. Counting
+// them made a fresh ad with zero clicks look like it brought 20 visits.
+// A missing user agent is also treated as a robot; real browsers always send one.
+const BOT_UA = /bot\b|bot[-/;]|crawl|spider|slurp|adsbot|mediapartners|google-|adwords|inspectiontool|lighthouse|headless|facebookexternalhit|whatsapp|telegram|preview|embedly|curl|wget|python|httpclient|axios|node-fetch|go-http|java\/|okhttp|scrapy|vercel|uptime|monitor|pingdom/i;
+
+export function isBot(userAgent) {
+  const ua = String(userAgent ?? '').trim();
+  return !ua || BOT_UA.test(ua);
+}
