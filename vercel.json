@@ -1,5 +1,12 @@
 {
   "crons": [
-    { "path": "/api/cron/trial-audio", "schedule": "17 3 * * *" }
+    {
+      "path": "/api/cron/trial-audio",
+      "schedule": "17 3 * * *"
+    },
+    {
+      "path": "/api/cron/feedback-ask",
+      "schedule": "7 9 * * *"
+    }
   ]
 }

@@ -73,3 +73,16 @@ export function welcomeEmail({ trialMinutes }) {
   const text = `Welcome to Kevi. You have ${trialMinutes} free minutes.\n\n1. Tell your therapist you'd like to record.\n2. Join your call as usual and use your speakers, not headphones.\n3. In Kevi press Record and allow the microphone.\n4. Press Stop when the session ends.\n\nhttps://www.kevi.online/`;
   return { subject, html, text };
 }
+
+// Sent once, the day after the second recorded session (cron feedback-ask).
+// Replies go to hi@kevi.online. Says nothing about what was in the sessions.
+export function feedbackEmail() {
+  const subject = 'One question about Kevi';
+  const html = layout('One question',
+    p('You have recorded two sessions with Kevi now — thank you for trying it.') +
+    p('<strong>What has been most useful so far, and what is missing?</strong>') +
+    p('Just reply to this email. One line is plenty, and every answer is read by the person who builds Kevi.') +
+    p('This is the only time we ask.'));
+  const text = `You have recorded two sessions with Kevi now - thank you for trying it.\n\nWhat has been most useful so far, and what is missing?\n\nJust reply to this email. One line is plenty, and every answer is read by the person who builds Kevi.\n\nThis is the only time we ask.`;
+  return { subject, html, text };
+}
