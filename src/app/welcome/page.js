@@ -21,12 +21,65 @@ export const metadata = {
 
 const START = '/auth?mode=signup';
 
+// "How it works": small pieces of the app built in HTML, in its night theme,
+// with made-up text: no real session is shown (2026-12-14).
+const TRANSCRIPT = [
+  ['A', 'Therapist', '12:04', 'How did the week go after we talked about saying no?'],
+  ['B', 'You', '12:15', 'Better than I expected. I turned down one extra project, and nothing bad happened.'],
+  ['A', 'Therapist', '12:41', 'What did you notice in your body when you said it?'],
+  ['B', 'You', '12:50', 'My chest was tight for a minute. Then it eased.'],
+];
+const TOPICS = [
+  'Saying no to extra work',
+  'Guilt after setting a limit',
+  'Sleep in the busy weeks',
+  'What “enough” looks like at work',
+];
+const PATTERNS = [
+  'Saying yes before checking the calendar, then rushing to catch up',
+  'Replaying a small mistake late at night',
+  'Starting three things at once when a deadline gets close',
+  'Feeling calmer on days you wrote things down',
+];
+const NEXT = [
+  'Try one more “no” this week and notice how it feels',
+  'Why guilt shows up even when the limit was fair',
+  'A wind-down routine for weeknights',
+];
+
+function TranscriptFragment() {
+  return (
+    <div className="lp-frag" aria-label="Example transcript">
+      {TRANSCRIPT.map(([who, name, time, line]) => (
+        <div key={time} className="lp-frag-turn">
+          <span className="lp-frag-avatar" aria-hidden="true">{who}</span>
+          <div>
+            <div className="lp-frag-meta"><strong>{name}</strong> <span>{time}</span></div>
+            <p>{line}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ListFragment({ label, items, tone }) {
+  return (
+    <div className="lp-frag">
+      <div className={`lp-frag-block lp-frag-${tone}`}>
+        <div className="lp-frag-label">{label}</div>
+        <ul>{items.map(t => <li key={t}>{t}</li>)}</ul>
+      </div>
+    </div>
+  );
+}
+
 const STEPS = [
-  ['/landing/transcript.png', 791, 765, 'The transcript of a session, each turn marked Therapist or You with its time', 'Record the call.',
+  [<TranscriptFragment key="t" />, 'Record the call.',
    'Press Record in Kevi when your Zoom or Meet session starts. Both voices are captured and written down.'],
-  ['/landing/summary.png', 791, 765, 'The summary of a session: the topics covered and an overview', 'Read what came up.',
+  [<ListFragment key="s" label="Topics covered" items={TOPICS} tone="topics" />, 'Read what came up.',
    'A transcript and a calm summary: topics, key theme, emotions, breakthroughs.'],
-  ['/landing/next.png', 775, 418, 'For next session: points to pick up, and the moments that carried the most feeling', 'Carry it forward.',
+  [<ListFragment key="n" label="For next session" items={NEXT} tone="next" />, 'Carry it forward.',
    'Small practices for the week, and notes to bring to your next session.'],
 ];
 
@@ -130,12 +183,12 @@ export default async function WelcomePage({ searchParams }) {
           <figcaption>The real app, with a real session — translated into English, names changed.</figcaption>
         </figure>
 
-        <section className="lp-section">
+        <section className="lp-section" id="how-it-works">
           <h2>How it works</h2>
           <ol className="lp-steps">
-            {STEPS.map(([img, w, h, alt, title, text]) => (
+            {STEPS.map(([fragment, title, text]) => (
               <li key={title}>
-                <Image src={img} alt={alt} width={w} height={h} sizes="(max-width: 860px) 100vw, 320px" className="lp-step-shot" />
+                {fragment}
                 <strong>{title}</strong><span>{text}</span>
               </li>
             ))}
@@ -153,10 +206,7 @@ export default async function WelcomePage({ searchParams }) {
             meant to say next time. Kevi holds on to it, so your head doesn’t have to.
           </p>
           </div>
-          <figure className="lp-shot lp-adhd-shot">
-            <Image src="/landing/patterns.png" alt="Patterns and triggers Kevi found in a session: staying silent instead of setting boundaries, then feeling anger build"
-              width={775} height={246} sizes="(max-width: 860px) 100vw, 420px" />
-          </figure>
+          <ListFragment label="Patterns / Triggers" items={PATTERNS} tone="patterns" />
           </div>
           <ul>
             <li><strong>Nothing to keep in your head.</strong> The whole session is written down, ready when you need it.</li>
@@ -219,17 +269,44 @@ export default async function WelcomePage({ searchParams }) {
           </div>
         </section>
 
-        <section className="lp-final">
-          <h2>Your next session starts where the last one ended.</h2>
-          <Link href={start} className="lp-btn">Start free</Link>
-          <p className="lp-phone-note">Open kevi.online on your computer to start.</p>
+        <section className="lp-cta">
+          <div className="lp-cta-text">
+            <span className="lp-logo">kevi</span>
+            <div>
+              <h2>Start with your next session</h2>
+              <p>{FREE_TRIAL_MINUTES} free minutes, no card needed</p>
+              <p className="lp-phone-note">Open kevi.online on your computer to start.</p>
+            </div>
+          </div>
+          <Link href={start} className="lp-btn">Try Kevi free</Link>
         </section>
       </main>
 
-      <footer className="legal-footer">
-        <Link href="/privacy">Privacy</Link>
-        <Link href="/terms">Terms</Link>
-        <a href="mailto:hi@kevi.online">hi@kevi.online</a>
+      <footer className="lp-footer">
+        <div className="lp-footer-cols">
+          <div className="lp-footer-brand">
+            <span className="lp-logo">kevi</span>
+            <p>A private journal for your therapy and coaching sessions. Your data stays in the EU.</p>
+          </div>
+          <nav aria-label="Explore">
+            <h3>Explore</h3>
+            <a href="#how-it-works">How it works</a>
+            <a href="#pricing">Pricing</a>
+          </nav>
+          <nav aria-label="Legal">
+            <h3>Legal</h3>
+            <Link href="/privacy">Privacy Policy</Link>
+            <Link href="/terms">Terms</Link>
+          </nav>
+          <div>
+            <h3>Contact</h3>
+            <a href="mailto:hi@kevi.online">hi@kevi.online</a>
+          </div>
+        </div>
+        <div className="lp-footer-bottom">
+          <span>© 2026 Kevi</span>
+          <span className="lp-footer-note">Kevi is not a replacement for therapy or an emergency service.</span>
+        </div>
       </footer>
     </div>
   );
