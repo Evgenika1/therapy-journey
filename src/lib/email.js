@@ -86,3 +86,15 @@ export function feedbackEmail() {
   const text = `You have recorded two sessions with Kevi now - thank you for trying it.\n\nWhat has been most useful so far, and what is missing?\n\nJust reply to this email. One line is plenty, and every answer is read by the person who builds Kevi.\n\nThis is the only time we ask.`;
   return { subject, html, text };
 }
+
+// "Email me the link" on the phone screen: the address to open on the
+// computer the person records sessions on.
+export function laptopLinkEmail() {
+  const subject = 'Open Kevi on your computer';
+  const html = layout('Open Kevi on your computer',
+    p('Kevi records your session on your computer. Open this link there before your next session and sign in with this email address.') +
+    btn('https://www.kevi.online/auth', 'Open Kevi') +
+    p('Or type <strong>kevi.online</strong> into the browser on your laptop.'));
+  const text = `Kevi records your session on your computer. Open this link there before your next session and sign in with this email address:\n\nhttps://www.kevi.online/auth`;
+  return { subject, html, text };
+}

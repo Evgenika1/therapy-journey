@@ -164,9 +164,18 @@ body {
    this in CSS, so the right screen is still in the first paint. So is the page
    a link from our emails opens (.auth-link-shell): people confirm an account
    or reset a password from the phone they read their mail on. */
+/* Lines meant only for a phone; shown in the block below. */
+.phone-only { display: none !important; }
 @media (max-width: 800px) and (pointer: coarse) {
-  .app-shell:has(.legal-shell, .auth-link-shell, .landing-shell)        { display: block; }
-  body:has(.legal-shell, .auth-link-shell, .landing-shell) .mobile-gate { display: none; }
+  .app-shell:has(.legal-shell, .auth-link-shell, .landing-shell, .auth-shell)        { display: block; }
+  body:has(.legal-shell, .auth-link-shell, .landing-shell, .auth-shell) .mobile-gate { display: none; }
+  /* Sign-up and sign-in on a phone (2026-12-14): people arrive from ads on
+     their phone, and must be able to create the account there. */
+  .auth-shell { padding: 16px !important; }
+  .auth-card  { padding: 32px 22px !important; }
+  /* 16px or iPhone Safari zooms the page when a field is tapped. */
+  .auth-card input { font-size: 16px !important; }
+  .phone-only { display: block !important; }
 }
 
 /* ── Design refresh: time-of-day palette, serif headings, ritual glow ─────────
@@ -333,34 +342,20 @@ h1 em, h2 em, .serif-em { font-style: italic; font-weight: 400; }
   color: var(--text-muted);
 }
 
-.mobile-gate-stores {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
+.mobile-gate-check { color: var(--ok); }
+.mobile-gate-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 15px 18px;
+  border: none;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: var(--surface); /* white by day, dark on the evening accents */
+  font: 600 16px var(--font-sans);
+  cursor: pointer;
 }
-
-/* Not buttons: nothing happens on tap yet, so they must not look pressable. */
-.mobile-gate-store {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  border: 1px dashed var(--border);
-  border-radius: 14px;
-  background-color: var(--surface);
-}
-.mobile-gate-store-name { font-size: 17px; font-weight: 600; }
-.mobile-gate-soon {
-  order: 2;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
+.mobile-gate-btn:disabled { opacity: 0.75; cursor: default; }
+.mobile-gate-note { min-height: 1.4em; margin: 12px 0 0; font-size: 14px; color: var(--text-muted); }
 
 /* ── Legal pages (/privacy, /terms) ───────────────────────────────────────────
    Long-form reading: one narrow column, a measure of about 70 characters, and

@@ -83,7 +83,7 @@ export default function PrivacyPage() {
             <tr><td>Transcribe audio and generate AI analysis, patterns and chat replies at your request</td><td>Performance of a contract</td></tr>
             <tr><td>Process health-related content you create</td><td>Explicit consent (Art. 9(2)(a) GDPR)</td></tr>
             <tr><td>Take payment and manage subscriptions</td><td>Performance of a contract</td></tr>
-            <tr><td>Send service emails: a welcome note, purchase confirmations, and once, after your second session, a short question about how Kevi is working for you (replying is optional)</td><td>Legitimate interests</td></tr>
+            <tr><td>Send service emails: a welcome note, purchase confirmations, the link to open Kevi on your computer when you ask for it, and once, after your second session, a short question about how Kevi is working for you (replying is optional)</td><td>Legitimate interests</td></tr>
             <tr><td>Keep the service secure and prevent abuse</td><td>Legitimate interests</td></tr>
             <tr><td>Find and fix errors</td><td>Legitimate interests</td></tr>
           </tbody>

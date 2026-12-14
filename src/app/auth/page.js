@@ -182,8 +182,8 @@ export default function AuthPage() {
   }
 
   const shell = (content) => (
-    <div style={{ minHeight: '100vh', background: BG, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div style={{ width: '100%', maxWidth: 420, background: WHITE, borderRadius: 24, padding: '40px 36px', border: `1px solid ${BORDER}` }}>
+    <div className="auth-shell" style={{ minHeight: '100vh', background: BG, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <div className="auth-card" style={{ width: '100%', maxWidth: 420, background: WHITE, borderRadius: 24, padding: '40px 36px', border: `1px solid ${BORDER}` }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <Link href="/" style={{ textDecoration: 'none' }}>
             <h1 style={{ fontSize: 32, fontWeight: 600, fontStyle: 'normal', letterSpacing: '-0.02em', lineHeight: 1.1, color: H1, margin: '0 0 6px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>kevi</h1>
@@ -202,6 +202,9 @@ export default function AuthPage() {
       <p style={{ fontSize: 13, color: SEC, lineHeight: 1.6, margin: '0 0 16px' }}>
         We sent a confirmation link to <strong style={{ color: BODY }}>{email}</strong>.<br />
         Click the link to activate your account, then sign in.
+      </p>
+      <p className="phone-only" style={{ fontSize: 13, color: BODY, lineHeight: 1.6, margin: '0 0 16px' }}>
+        Kevi records your session on your computer. After you confirm, open <strong>kevi.online</strong> on your laptop and sign in with the same email.
       </p>
       <p style={{ fontSize: 12, color: SEC, lineHeight: 1.6, margin: '0 0 20px' }}>
         Nothing after a few minutes? Check spam, then{' '}
