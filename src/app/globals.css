@@ -164,6 +164,8 @@ body {
    this in CSS, so the right screen is still in the first paint. So is the page
    a link from our emails opens (.auth-link-shell): people confirm an account
    or reset a password from the phone they read their mail on. */
+/* Sign-in fields and buttons in the app's sans, not the browser's default. */
+.auth-card input, .auth-card button { font-family: inherit; }
 /* Lines meant only for a phone; shown in the block below. */
 .phone-only { display: none !important; }
 @media (max-width: 800px) and (pointer: coarse) {
@@ -175,6 +177,12 @@ body {
   .auth-card  { padding: 32px 22px !important; }
   /* 16px or iPhone Safari zooms the page when a field is tapped. */
   .auth-card input { font-size: 16px !important; }
+  /* Readable on a phone: sans text at 17px, notes at 15px (2026-12-14). */
+  .auth-card p, .auth-card label { font-size: 17px !important; line-height: 1.55 !important; }
+  .auth-card p span { font-size: inherit !important; }
+  .auth-card .auth-small, .auth-card label { font-size: 15px !important; }
+  .auth-card button { font-size: 16px !important; }
+  .auth-card h2 { font-size: 22px !important; }
   .phone-only { display: block !important; }
 }
 

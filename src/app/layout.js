@@ -15,6 +15,8 @@ export const metadata = {
     siteName: 'Kevi',
   },
   twitter: { card: 'summary_large_image' },
+  // iPhone Safari would turn the address on "Check your email" into an underlined link.
+  formatDetection: { email: false, telephone: false, address: false },
 };
 
 export default function RootLayout({ children }) {

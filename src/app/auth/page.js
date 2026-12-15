@@ -182,13 +182,13 @@ export default function AuthPage() {
   }
 
   const shell = (content) => (
-    <div className="auth-shell" style={{ minHeight: '100vh', background: BG, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+    <div className="auth-shell" style={{ minHeight: '100vh', background: BG, fontFamily: 'var(--font-sans)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div className="auth-card" style={{ width: '100%', maxWidth: 420, background: WHITE, borderRadius: 24, padding: '40px 36px', border: `1px solid ${BORDER}` }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <Link href="/" style={{ textDecoration: 'none' }}>
             <h1 style={{ fontSize: 32, fontWeight: 600, fontStyle: 'normal', letterSpacing: '-0.02em', lineHeight: 1.1, color: H1, margin: '0 0 6px', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>kevi</h1>
           </Link>
-          <p style={{ fontSize: 12, color: SEC, margin: 0 }}>Your private companion for therapy and coaching</p>
+          <p className="auth-small" style={{ fontSize: 12, color: SEC, margin: 0 }}>Your private companion for therapy and coaching</p>
         </div>
         {content}
       </div>
@@ -198,26 +198,40 @@ export default function AuthPage() {
   if (info === 'confirm-sent') return shell(
     <div style={{ textAlign: 'center' }}>
       <div style={{ fontSize: 36, marginBottom: 10 }}>📬</div>
-      <h2 style={{ fontSize: 18, fontWeight: 500, color: H1, margin: '0 0 8px' }}>Check your email</h2>
-      <p style={{ fontSize: 13, color: SEC, lineHeight: 1.6, margin: '0 0 16px' }}>
-        We sent a confirmation link to <strong style={{ color: BODY }}>{email}</strong>.<br />
-        Click the link to activate your account, then sign in.
+      <h2 style={{ fontSize: 20, fontWeight: 600, color: H1, margin: '0 0 10px' }}>Check your email</h2>
+      <p style={{ fontSize: 14, color: BODY, lineHeight: 1.6, margin: '0 0 16px' }}>
+        We sent a confirmation link to <strong style={{ display: 'block', margin: '4px 0', color: H1, fontWeight: 700, textDecoration: 'none', overflowWrap: 'anywhere' }}>
+          {/* a long address wraps after the @, not mid-word */}
+          {email.includes('@') ? <>{email.slice(0, email.indexOf('@'))}<wbr />{email.slice(email.indexOf('@'))}</> : email}
+        </strong>
+        Click the link to activate your account.
       </p>
-      <p className="phone-only" style={{ fontSize: 13, color: BODY, lineHeight: 1.6, margin: '0 0 16px' }}>
-        Kevi records your session on your computer. After you confirm, open <strong>kevi.online</strong> on your laptop and sign in with the same email.
-      </p>
-      <p style={{ fontSize: 12, color: SEC, lineHeight: 1.6, margin: '0 0 20px' }}>
+      {/* The main line for someone on a phone: recording happens on a computer. */}
+      <div className="phone-only" style={{ textAlign: 'left', background: `color-mix(in srgb, ${CORAL} 12%, ${WHITE})`,
+        borderLeft: `4px solid ${CORAL}`, borderRadius: 12, padding: '14px 16px', margin: '0 0 18px' }}>
+        <p style={{ fontSize: 14, color: H1, lineHeight: 1.55, margin: 0 }}>
+          <strong>Kevi records your session on your computer.</strong> After you confirm, open <strong>kevi.online</strong> on
+          your laptop and sign in with the same email.
+        </p>
+      </div>
+      <p className="auth-small" style={{ fontSize: 13, color: SEC, lineHeight: 1.6, margin: '0 0 20px' }}>
         Nothing after a few minutes? Check spam, then{' '}
-        {resend === 'sent' ? <span>we sent it again.</span>
-          : resend === 'sending' ? <span>sending…</span>
-          : <button type="button" onClick={resendConfirmation}
-              style={{ background: 'none', border: 'none', padding: 0, color: CORAL, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
-              send it again
-            </button>}
-        .{resend === 'error' && <> That didn’t work — please try again in a minute.</>}
-        <br />Still nothing? Write to <a href="mailto:hi@kevi.online" style={{ color: CORAL }}>hi@kevi.online</a>.
+        {/* nowrap keeps the full stop with the link instead of alone on the next line */}
+        <span style={{ whiteSpace: 'nowrap' }}>
+          {resend === 'sent' ? 'we sent it again'
+            : resend === 'sending' ? 'sending…'
+            : <button type="button" onClick={resendConfirmation}
+                style={{ background: 'none', border: 'none', padding: 0, color: H1, font: 'inherit', fontWeight: 700,
+                  textDecoration: 'underline', textUnderlineOffset: 3, cursor: 'pointer' }}>
+                send it again
+              </button>}.
+        </span>
+        {resend === 'error' && <> That didn’t work — please try again in a minute.</>}
+        <br />Still nothing? Write to <a href="mailto:hi@kevi.online" style={{ color: H1, fontWeight: 600 }}>hi@kevi.online</a>.
       </p>
-      <button onClick={() => { setInfo(''); switchMode('signin'); }} style={{ ...btnStyle(false), marginTop: 0 }}>
+      {/* Secondary: the next step is the inbox, not this button. */}
+      <button onClick={() => { setInfo(''); switchMode('signin'); }}
+        style={{ ...btnStyle(false), marginTop: 0, background: 'transparent', color: H1, border: `1.5px solid ${BORDER}`, fontWeight: 600 }}>
         Back to Sign In
       </button>
     </div>
@@ -340,7 +354,7 @@ export default function AuthPage() {
       </form>
 
       {/* Sign-up asks for consent with the box above; this line is for signing in. */}
-      {mode === 'signin' && <p style={{ fontSize: 11, color: SEC, margin: '12px 0 0', textAlign: 'center', lineHeight: 1.6 }}>
+      {mode === 'signin' && <p className="auth-small" style={{ fontSize: 11, color: SEC, margin: '12px 0 0', textAlign: 'center', lineHeight: 1.6 }}>
         By continuing you agree to our{' '}
         <Link href="/terms" style={{ color: SEC, textDecoration: 'underline', textUnderlineOffset: 2 }}>Terms</Link>
         {' '}and{' '}
@@ -354,7 +368,7 @@ export default function AuthPage() {
         </button>
       )}
 
-      <p style={{ fontSize: 11, color: SEC, marginTop: 20, textAlign: 'center', lineHeight: 1.6 }}>
+      <p className="auth-small" style={{ fontSize: 11, color: SEC, marginTop: 20, textAlign: 'center', lineHeight: 1.6 }}>
         🔒 Your data is stored securely.
       </p>
     </>
