@@ -634,3 +634,16 @@ h1 em, h2 em, .serif-em { font-style: italic; font-weight: 400; }
 @media (pointer: coarse) and (max-width: 820px) {
   .lp-phone-note { display: block; }
 }
+
+/* ── Inside the Kevi phone app (html.in-app, set in layout.js) ────────────────
+   The phone gate above exists because a phone browser cannot record a session.
+   The app is the place where a phone does get Kevi, so there the app is shown
+   and the gate never is. Content is kept clear of the notch and home bar. */
+html.in-app .app-shell   { display: block !important; }
+html.in-app .mobile-gate { display: none !important; }
+html.in-app .app-frame {
+  height: 100dvh !important;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+html.in-app .auth-card input { font-size: 16px !important; }

@@ -1,0 +1,17 @@
+{
+  "appId": "online.kevi.app",
+  "appName": "Kevi",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.kevi.online",
+    "allowNavigation": ["kevi.online", "www.kevi.online", "*.supabase.co"],
+    "errorPath": "offline.html"
+  },
+  "appendUserAgent": "KeviApp/1.0",
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#D9EDEB", "showSpinner": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}

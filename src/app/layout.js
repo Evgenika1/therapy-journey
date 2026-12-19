@@ -19,10 +19,19 @@ export const metadata = {
   formatDetection: { email: false, telephone: false, address: false },
 };
 
+const IN_APP_SCRIPT = "try{var u=navigator.userAgent;if(/KeviApp\\//.test(u)){var c=document.documentElement.classList;c.add('in-app');c.add(/Android/.test(u)?'in-app-android':'in-app-ios')}}catch(e){}";
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: the script below adds a class to <html>
+    // before React hydrates, which would otherwise be reported as a mismatch.
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Inside the Kevi phone app (Capacitor, see /mobile) the web view's
+            user agent ends in "KeviApp/<version>". The class goes on before the
+            first paint, so the app is shown instead of the "open on your
+            laptop" screen with no flash. CSS keys off html.in-app. */}
+        <script dangerouslySetInnerHTML={{ __html: IN_APP_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet" />
