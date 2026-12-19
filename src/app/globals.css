@@ -647,3 +647,5 @@ html.in-app .app-frame {
   padding-bottom: env(safe-area-inset-bottom);
 }
 html.in-app .auth-card input { font-size: 16px !important; }
+/* iOS app: nothing that leads to buying a plan (see canSellInApp in lib/inApp.js). */
+html.in-app-ios .sell-link { display: none !important; }

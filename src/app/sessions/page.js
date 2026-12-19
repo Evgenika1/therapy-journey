@@ -1605,7 +1605,7 @@ function SessionsPageInner() {
                   : 'You\u2019ve used all sessions this month'}
               </div>
               <div style={{ color: MUTED, marginBottom: 6 }}>{blockedMessage(limitReason)}</div>
-              <Link href="/billing" style={{ color: A, fontWeight: 600, textDecoration: 'none' }}>
+              <Link href="/billing" className="sell-link" style={{ color: A, fontWeight: 600, textDecoration: 'none' }}>
                 {limitReason === 'limit' ? 'Upgrade plan →' : 'See plans →'}
               </Link>
             </div>
@@ -2178,7 +2178,7 @@ function SessionsPageInner() {
                           style={{ padding: '7px 14px', borderRadius: 8, border: 'none', background: A, color: '#fff', fontSize: 12.5, fontWeight: 600, cursor: 'pointer' }}>
                           {fullTx === 'running' ? 'Transcribing the whole session…' : 'Transcribe the whole session'}
                         </button>
-                        <Link href="/billing" style={{ alignSelf: 'center', color: A, fontSize: 12.5, fontWeight: 600, textDecoration: 'none' }}>See plans →</Link>
+                        <Link href="/billing" className="sell-link" style={{ alignSelf: 'center', color: A, fontSize: 12.5, fontWeight: 600, textDecoration: 'none' }}>See plans →</Link>
                       </div>
                     </>
                   )}

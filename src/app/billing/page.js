@@ -6,6 +6,7 @@ import AppLayout from '@/components/AppLayout';
 import { useAuth } from '@/components/AuthProvider';
 import { useTheme } from '@/lib/ThemeContext';
 import { myUsage, mySubscription } from '@/lib/usageClient';
+import { currentAppPlatform, canSellInApp } from '@/lib/inApp';
 import { PLANS, PLAN_ORDER, MINUTES_PER_SESSION, subscriptionGrants, sessionsFromMinutes } from '@/lib/plans';
 
 // Plans and the current subscription. Payment itself happens on Stripe's pages
@@ -34,6 +35,9 @@ function BillingInner() {
   const [error, setError] = useState('');
   const [consent, setConsent] = useState(false);
   const [waiting, setWaiting] = useState(returnedFromCheckout);
+  // Read after mount: the server render cannot know, and guessing would flash.
+  const [canSell, setCanSell] = useState(true);
+  useEffect(() => { setCanSell(canSellInApp(currentAppPlatform())); }, []);
 
   const load = useCallback(async () => {
     if (!supabase || !user) return null;
@@ -151,7 +155,7 @@ function BillingInner() {
                 {trial && ' — once, to try Kevi with a live recording. Uploading files comes with a plan. A plan replaces the free minutes; they do not carry over.'}
                 {statusLine && <> · {statusLine}</>}
               </div>
-              {active && (
+              {active && canSell && (
                 <div style={{ maxWidth: 260 }}>
                   <button onClick={() => go('/api/stripe/portal', null, 'portal')} disabled={!!busy} style={secondaryBtn}>
                     {busy === 'portal' ? 'Opening…' : 'Manage subscription'}
@@ -164,7 +168,7 @@ function BillingInner() {
           {/* Consent before paying (EU right of withdrawal — see Terms §
               "Refunds and the right of withdrawal"). Only matters for a new
               subscription; switching plans goes through the Stripe portal. */}
-          {loaded && !active && (
+          {loaded && !active && canSell && (
             <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: TEXT, lineHeight: 1.5, margin: '0 0 16px', cursor: 'pointer' }}>
               <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ marginTop: 3 }} />
               <span>{WITHDRAWAL_CONSENT_TEXT} <a href="/terms#refunds" target="_blank" rel="noreferrer" style={{ color: CORAL }}>How refunds work</a></span>
@@ -192,7 +196,9 @@ function BillingInner() {
                       </li>
                     ))}
                   </ul>
-                  {isCurrent ? (
+                  {!canSell ? (
+                    isCurrent ? <button disabled style={{ ...secondaryBtn, cursor: 'default', color: MUTED }}>Current plan</button> : null
+                  ) : isCurrent ? (
                     <button disabled style={{ ...secondaryBtn, cursor: 'default', color: MUTED }}>Current plan</button>
                   ) : active ? (
                     // Switching goes through the portal, which replaces the
@@ -210,11 +216,16 @@ function BillingInner() {
             })}
           </div>
 
-          <p style={{ fontSize: 12, color: MUTED, margin: '20px 0 0', lineHeight: 1.6 }}>
+          {!canSell && (
+            <p style={{ fontSize: 13, color: TEXT, margin: '20px 0 0', lineHeight: 1.6 }}>
+              Plans can’t be bought in the app. Your plan and its sessions work the same here as everywhere else.
+            </p>
+          )}
+          {canSell && <p style={{ fontSize: 12, color: MUTED, margin: '20px 0 0', lineHeight: 1.6 }}>
             Prices include VAT where applicable. Billed monthly through Stripe; cancel anytime and keep your plan until the end
             of the period you paid for. Unused sessions, and unused free trial minutes, do not carry over. Everything you have already recorded stays readable
             with or without a plan.
-          </p>
+          </p>}
         </div>
       </div>
     </AppLayout>
