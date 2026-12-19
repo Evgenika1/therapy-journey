@@ -5,6 +5,7 @@ import { headers } from 'next/headers';
 import { createClient } from '@supabase/supabase-js';
 import { sourceFromParams, withSource, isBot } from '@/lib/attribution';
 import { PLANS, PLAN_ORDER, FREE_TRIAL_MINUTES } from '@/lib/plans';
+import { landingStructuredData, jsonLdString } from '@/lib/seo';
 
 // The page a visitor without an account sees at kevi.online (AuthProvider
 // sends a signed-out "/" here). Public and server-rendered: it is what an ad
@@ -14,9 +15,12 @@ import { PLANS, PLAN_ORDER, FREE_TRIAL_MINUTES } from '@/lib/plans';
 // the real app with a real session of the owner's, translated into English
 // with the names changed ("When he was late again"), shown with her consent.
 
+const DESCRIPTION = `Record your online therapy sessions, get a transcript and a gentle summary of what came up, and bring it into the next one. ${FREE_TRIAL_MINUTES} free minutes, no card needed.`;
+
 export const metadata = {
   title: 'Kevi — remember every therapy session',
-  description: `Record your online therapy sessions, get a transcript and a gentle summary of what came up, and bring it into the next one. ${FREE_TRIAL_MINUTES} free minutes, no card needed.`,
+  description: DESCRIPTION,
+  alternates: { canonical: '/welcome' },
 };
 
 const START = '/auth?mode=signup';
@@ -150,8 +154,12 @@ export default async function WelcomePage({ searchParams }) {
   const src = sourceFromParams(await searchParams);
   countVisit(src, (await headers()).get('user-agent'));
   const start = withSource(START, src);
+  const structured = landingStructuredData({
+    plans: PLANS, planOrder: PLAN_ORDER, freeTrialMinutes: FREE_TRIAL_MINUTES, faq: FAQ, description: DESCRIPTION,
+  });
   return (
     <div className="landing-shell">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(structured) }} />
       <header className="lp-header">
         <span className="lp-logo">kevi</span>
         <nav className="lp-header-nav">

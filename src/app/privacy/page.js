@@ -3,6 +3,7 @@ import LegalPage from '@/components/LegalPage';
 export const metadata = {
   title: 'Privacy Policy — Kevi',
   description: 'What personal data Kevi collects, why, how it is protected, and your rights under the GDPR.',
+  alternates: { canonical: '/privacy' },
 };
 
 const EMAIL = 'hi@kevi.online';

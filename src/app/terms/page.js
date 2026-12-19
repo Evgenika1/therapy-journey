@@ -4,6 +4,7 @@ import LegalPage from '@/components/LegalPage';
 export const metadata = {
   title: 'Terms of Service — Kevi',
   description: 'The agreement between you and Newlife app, the operator of Kevi.',
+  alternates: { canonical: '/terms' },
 };
 
 const EMAIL = 'hi@kevi.online';
