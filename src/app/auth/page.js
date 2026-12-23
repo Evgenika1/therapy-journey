@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { passwordProblem } from '@/lib/passwordPolicy';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase';
 import { useTheme } from '@/lib/ThemeContext';
 import { canCreateAccount, consentMetadata } from '@/lib/signupConsent';
 import { sourceFromParams, sourceMetadata } from '@/lib/attribution';
+import { countStep } from '@/lib/funnelSteps';
 import { FREE_TRIAL_MINUTES, PLANS } from '@/lib/plans';
 
 export default function AuthPage() {
@@ -64,6 +65,15 @@ export default function AuthPage() {
     return () => subscription.unsubscribe();
   }, [supabase]);
 
+  // Anonymous step counts for the sign-up form (src/lib/funnelSteps.js).
+  const step = (name) => countStep(supabase, name, window.location.search);
+  const viewCounted = useRef(false);
+  useEffect(() => {
+    if (mode !== 'signup' || viewCounted.current || !supabase) return;
+    viewCounted.current = true;
+    countStep(supabase, 'signup_view', window.location.search);
+  }, [mode, supabase]);
+
   function switchMode(m) {
     setMode(m); setError(''); setInfo(''); setPassword(''); setConfirm(''); setConsent(false);
   }
@@ -96,13 +106,15 @@ export default function AuthPage() {
     e.preventDefault();
     setError(''); setInfo('');
     if (!supabase)            { setError('Supabase is not configured.'); return; }
-    if (!email.trim())        { setError('Please enter your email.'); return; }
-    if (!password)            { setError('Please enter a password.'); return; }
-    if (passwordProblem(password)) { setError(passwordProblem(password)); return; }
-    if (password !== confirm) { setError('Passwords do not match.'); return; }
+    step('signup_submit');
+    if (!email.trim())        { step('bad_email'); setError('Please enter your email.'); return; }
+    if (!password)            { step('bad_password'); setError('Please enter a password.'); return; }
+    if (passwordProblem(password)) { step('bad_password'); setError(passwordProblem(password)); return; }
+    if (password !== confirm) { step('password_mismatch'); setError('Passwords do not match.'); return; }
     // The disabled button is the main guard; this catches a submit by Enter.
-    if (!canCreateAccount({ consent })) { setError('Please confirm the checkbox to create an account.'); return; }
+    if (!canCreateAccount({ consent })) { step('no_consent'); setError('Please confirm the checkbox to create an account.'); return; }
     setLoading(true);
+    let counted = false;
     try {
       const { data, error: err } = await supabase.auth.signUp({
         email: email.trim().toLowerCase(), password,
@@ -115,17 +127,22 @@ export default function AuthPage() {
       if (err) {
         if (err.message?.toLowerCase().includes('sending confirmation email') ||
             err.message?.toLowerCase().includes('unexpected_failure')) {
+          step('email_send_error');
+          counted = true;
           throw new Error('We couldn’t send your confirmation email. Please try again in a few minutes, or write to hi@kevi.online.');
         }
         throw err;
       }
       if (data.session) {
+        step('signed_in');
         router.push('/');
       } else {
+        step('confirm_sent');
         setResend('idle'); setInfo('confirm-sent');
         setLoading(false);
       }
     } catch (err) {
+      if (!counted) step('signup_error');
       setError(err.message);
       setLoading(false);
     }

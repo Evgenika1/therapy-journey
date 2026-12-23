@@ -53,9 +53,9 @@ function missingColumnName(e) {
 export async function requireUser(supabase) {
   const { data } = await supabase.auth.getUser();
   if (data?.user) return data.user;
-  const { data: { session } = {} } = await supabase.auth.getSession();
-  if (session?.user) return session.user;
-  throw new Error('You have been signed out. Please reload the page and sign in again.');
+  const stored = await supabase.auth.getSession?.();
+  if (stored?.data?.session?.user) return stored.data.session.user;
+  throw new Error('Not signed in. Please reload the page and sign in again.');
 }
 
 function toError(supabaseError) {
