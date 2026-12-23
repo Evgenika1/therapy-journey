@@ -34,7 +34,15 @@ export default function HomeworkPage() {
 
   useEffect(() => {
     if (!supabase) return;
-    hwApi.list(supabase).then(d => { setItems(d); setLoading(false); }).catch(() => setLoading(false));
+    // A failed load used to fall through to "No tasks yet", which reads as if
+    // the tasks were gone.
+    hwApi.list(supabase)
+      .then(d => { setItems(d); setLoading(false); })
+      .catch(err => {
+        console.error('[Homework] list:', err?.message);
+        setError('Could not load your tasks. Check your connection and reload the page.');
+        setLoading(false);
+      });
     sessionsApi.list(supabase)
       .then(list => setKindBySession(Object.fromEntries(list.map(s => [s.id, kindOf(s)]))))
       .catch(e => console.error('[Homework] session kinds:', e?.message));
@@ -172,7 +180,7 @@ export default function HomeworkPage() {
             </div>
           )}
 
-          {!loading && items.length === 0 && (
+          {!loading && !error && items.length === 0 && (
             <div style={{ textAlign: 'center', padding: '60px 0' }}>
               <p style={{ fontFamily: 'var(--font-serif)', fontSize: 26, fontWeight: 300, color: TEXT, margin: '0 0 8px' }}>No tasks yet</p>
               <p style={{ fontSize: 15, color: MUTED }}>Add a task above.</p>

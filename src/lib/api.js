@@ -46,6 +46,18 @@ function missingColumnName(e) {
   return dotted ? dotted[1] : null;
 }
 
+// getUser() goes to the auth server; when that call fails (expired refresh
+// token, dropped connection) it returns user: null, and every caller crashed on
+// user.id with "Cannot read properties of null (reading 'id')". Fall back to
+// the locally stored session, and if there is none say plainly what happened.
+export async function requireUser(supabase) {
+  const { data } = await supabase.auth.getUser();
+  if (data?.user) return data.user;
+  const { data: { session } = {} } = await supabase.auth.getSession();
+  if (session?.user) return session.user;
+  throw new Error('You have been signed out. Please reload the page and sign in again.');
+}
+
 function toError(supabaseError) {
   const msg = supabaseError?.message
     || supabaseError?.details
@@ -71,7 +83,7 @@ export const sessions = {
   },
 
   async save(supabase, session) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     console.log('[Save] auth user:', user?.id);
     if (!user) throw new Error('Not signed in — cannot save session.');
     const insert = {
@@ -120,7 +132,7 @@ export const sessions = {
   // 42P10 ("no unique/exclusion constraint matching the ON CONFLICT spec") on
   // every call. Manual dedupe works whether or not migration 015's index exists.
   async saveFromRecall(supabase, { transcript, recall_bot_id, title = null, notes = null }) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     console.log('[Save/Recall] auth user:', user?.id, '| recall_bot_id:', recall_bot_id, '| transcript chars:', (transcript || '').length);
     if (!user) throw new Error('Not signed in — cannot save session.');
 
@@ -145,7 +157,7 @@ export const sessions = {
   },
 
   async update(supabase, id, fields) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { data, error } = await supabase
       .from('sessions')
       .update(fields)
@@ -158,7 +170,7 @@ export const sessions = {
   },
 
   async delete(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { error } = await supabase
       .from('sessions')
       .update({ deleted_at: new Date().toISOString() })
@@ -213,7 +225,7 @@ export const diary = {
   },
 
   async save(supabase, entry) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { data, error } = await supabase
       .from('diary_entries')
       .insert({ user_id: user.id, mood: entry.mood, content: entry.content || null })
@@ -224,7 +236,7 @@ export const diary = {
   },
 
   async update(supabase, id, fields) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const updates = {};
     if (fields.mood    !== undefined) updates.mood    = fields.mood;
     if (fields.content !== undefined) updates.content = fields.content;
@@ -240,7 +252,7 @@ export const diary = {
   },
 
   async delete(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { error } = await supabase.from('diary_entries').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw toError(error);
   },
@@ -258,7 +270,7 @@ export const emotions = {
   },
 
   async save(supabase, log) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const subEmotions = Array.isArray(log.sub_emotions) ? log.sub_emotions : [];
     // New multi-select rows store the category in `emotion` and the list in
     // `sub_emotions`. Legacy single-emotion callers (e.g. Session Before/After)
@@ -303,7 +315,7 @@ export const emotions = {
   },
 
   async update(supabase, id, fields) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const updates = {};
     if (fields.intensity !== undefined) updates.intensity = fields.intensity;
     if (fields.emotion   !== undefined) updates.emotion   = fields.emotion;
@@ -319,7 +331,7 @@ export const emotions = {
   },
 
   async delete(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { error } = await supabase.from('emotion_logs').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw toError(error);
   },
@@ -356,7 +368,7 @@ export const homework = {
   },
 
   async save(supabase, item) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { data, error } = await supabase
       .from('homework')
       .insert({
@@ -374,7 +386,7 @@ export const homework = {
   },
 
   async update(supabase, id, fields) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const updates = {};
     if (fields.completed   !== undefined) updates.completed       = fields.completed;
     if (fields.due_date    !== undefined) updates.due_date        = fields.due_date;
@@ -400,7 +412,7 @@ export const homework = {
   },
 
   async delete(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { error } = await supabase.from('homework').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw toError(error);
   },
@@ -417,7 +429,7 @@ export const journals = {
   },
 
   async save(supabase, entry) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { data, error } = await supabase
       .from('journal_entries')
       .insert({ user_id: user.id, type: entry.type, content_encrypted: entry.content || null })
@@ -428,7 +440,7 @@ export const journals = {
   },
 
   async delete(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { error } = await supabase.from('journal_entries').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw toError(error);
   },
@@ -446,7 +458,7 @@ export const customJournals = {
   },
 
   async save(supabase, type) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { description: _desc, label, ...rest } = type;
     const { data, error } = await supabase
       .from('custom_journal_types')
@@ -458,7 +470,7 @@ export const customJournals = {
   },
 
   async delete(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { error } = await supabase.from('custom_journal_types').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw toError(error);
   },
@@ -510,7 +522,7 @@ export const topics = {
   },
 
   async save(supabase, text, meta = {}) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const insert = { user_id: user.id, text };
     if (meta.source)     insert.source     = meta.source;
     if (meta.session_id) insert.session_id = meta.session_id;
@@ -535,7 +547,7 @@ export const topics = {
   },
 
   async update(supabase, id, fields) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const updates = {};
     if (fields.checked !== undefined) updates.checked = fields.checked;
     if (fields.text    !== undefined) updates.text    = fields.text;
@@ -560,7 +572,7 @@ export const topics = {
   // recoverable once dropped. Unticked topics are left alone: they were never
   // raised, so they carry over to the next session.
   async archiveDiscussed(supabase, { kind } = {}) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     // The stamp is what the archive view groups by. Migration 020 may not have
     // run, so a missing archived_at drops to a plain archive rather than
     // failing — losing the date is recoverable, losing the archive is not.
@@ -602,7 +614,7 @@ export const topics = {
   // With the fold gone, checked-but-not-archived is visible nowhere at all, so
   // the two flags are set together and never apart.
   async archive(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const updates = { checked: true, archived: true, archived_at: new Date().toISOString() };
     const run = () => supabase
       .from('next_session_topics')
@@ -680,7 +692,7 @@ export const topics = {
   // leaving it so would drop it into the "done" fold rather than the list the
   // user restored it to.
   async restore(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { data, error } = await supabase
       .from('next_session_topics')
       .update({ archived: false, checked: false, archived_at: null })
@@ -694,7 +706,7 @@ export const topics = {
   },
 
   async delete(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { error } = await supabase.from('next_session_topics').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw toError(error);
   },
@@ -712,7 +724,7 @@ export const aiChats = {
   },
 
   async create(supabase, title, messages, sessionId = null) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { data, error } = await supabase
       .from('ai_chats')
       .insert({ user_id: user.id, title, messages, session_id: sessionId })
@@ -735,7 +747,7 @@ export const aiChats = {
   },
 
   async update(supabase, id, messages) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { data, error } = await supabase
       .from('ai_chats')
       .update({ messages, updated_at: new Date().toISOString() })
@@ -748,7 +760,7 @@ export const aiChats = {
   },
 
   async delete(supabase, id) {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await requireUser(supabase);
     const { error } = await supabase.from('ai_chats').delete().eq('id', id).eq('user_id', user.id);
     if (error) throw toError(error);
   },
